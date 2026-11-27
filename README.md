@@ -1,112 +1,102 @@
 # World Monitor
 
-**Tableau de bord mondial en temps réel** — agrégation d'actualités par IA, surveillance géopolitique et suivi des infrastructures dans une interface unifiée de veille situationnelle.
+**A real-time global intelligence dashboard** that brings AI-assisted news analysis, geopolitical monitoring, and critical infrastructure tracking together in one situational-awareness interface.
 
-[![Licence: AGPL v3](https://img.shields.io/badge/Licence-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 <p align="center">
-  <a href="https://github.com/Grominet95/jarvis-OS"><img src="https://img.shields.io/badge/Projet_Jarvis-jarvis--OS-4A9EFF?style=for-the-badge&logo=github&logoColor=white" alt="Jarvis OS"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Grominet95/dashboard_monde/releases/latest"><img src="https://img.shields.io/badge/Télécharger-Windows_(.exe)-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Télécharger Windows"></a>&nbsp;
-  <a href="https://github.com/Grominet95/dashboard_monde/releases/latest"><img src="https://img.shields.io/badge/Télécharger-macOS_Apple_Silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger macOS ARM"></a>&nbsp;
-  <a href="https://github.com/Grominet95/dashboard_monde/releases/latest"><img src="https://img.shields.io/badge/Télécharger-macOS_Intel-555555?style=for-the-badge&logo=apple&logoColor=white" alt="Télécharger macOS Intel"></a>&nbsp;
-  <a href="https://github.com/Grominet95/dashboard_monde/releases/latest"><img src="https://img.shields.io/badge/Télécharger-Linux_(.AppImage)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Télécharger Linux"></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Grominet95/dashboard_monde"><strong>Code source</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Grominet95/dashboard_monde/releases"><strong>Versions</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Grominet95/jarvis-OS"><strong>Jarvis OS</strong></a>
+  <a href="https://github.com/bill143/dashboard_monde"><strong>Source code</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/bill143/dashboard_monde/releases"><strong>Releases</strong></a>
 </p>
 
 ![World Monitor Dashboard](docs/images/worldmonitor-7-mar-2026.jpg)
 
 ---
 
-## Ce que ça fait
+## Features
 
-- **Plus de 500 flux d'actualités** dans 15 catégories, synthétisés par IA en briefings
-- **Double moteur cartographique** — globe 3D (globe.gl) et carte WebGL plane (deck.gl) avec 45 couches de données
-- **Corrélation inter-flux** — convergence des signaux militaires, économiques, catastrophes et escalades
-- **Indice d'intelligence pays** — score de risque composite sur 12 catégories de signaux
-- **Radar financier** — 92 bourses mondiales, matières premières, crypto et composite marché à 7 signaux
-- **IA locale** — tout faire tourner avec Ollama, sans clé API requise
-- **5 variantes** depuis une seule base de code (monde, tech, finance, matières premières, positif)
-- **Application desktop native** (Tauri 2) pour macOS, Windows et Linux
-- **21 langues** avec flux en langue native et support RTL
+- **500+ news feeds** across 15 categories, summarized by AI into briefings
+- **Two map engines** — a 3D globe (globe.gl) and a flat WebGL map (deck.gl) with 45 data layers
+- **Cross-domain correlation** — detects convergence across military, economic, disaster, and escalation signals
+- **Country intelligence index** — composite risk score based on 12 signal categories
+- **Financial radar** — 92 global exchanges, commodities, crypto, and a seven-signal market composite
+- **Local AI** — run everything with Ollama; no API key required for local inference
+- **Five variants** from one codebase: world, tech, finance, commodities, and positive news
+- **Native desktop app** (Tauri 2) for macOS, Windows, and Linux
+- **21 languages**, including native-language feeds and right-to-left support
 
 ---
 
-## Démarrage rapide
+## Quick start
 
 ```bash
-git clone https://github.com/Grominet95/dashboard_monde.git
+git clone https://github.com/bill143/dashboard_monde.git
 cd dashboard_monde
 npm install
 npm run dev
 ```
 
-Ouvrir [localhost:5173](http://localhost:5173). Aucune variable d'environnement requise pour une utilisation de base.
+Open [localhost:5173](http://localhost:5173). No environment variables are required for basic use.
 
-Pour le développement par variante :
+To develop a specific variant:
 
 ```bash
-npm run dev:tech       # variante tech
-npm run dev:finance    # variante finance
-npm run dev:commodity  # variante matières premières
-npm run dev:happy      # variante positive
+npm run dev:tech       # Technology variant
+npm run dev:finance    # Finance variant
+npm run dev:commodity  # Commodities variant
+npm run dev:happy      # Positive-news variant
 ```
 
 ---
 
-## Stack technique
+## Technology stack
 
-| Catégorie | Technologies |
-|-----------|--------------|
-| **Frontend** | TypeScript vanilla, Vite, globe.gl + Three.js, deck.gl + MapLibre GL |
-| **Desktop** | Tauri 2 (Rust) avec sidecar Node.js |
-| **IA/ML** | Ollama / Groq / OpenRouter, Transformers.js (côté navigateur) |
-| **Contrats API** | Protocol Buffers (92 protos, 22 services), annotations HTTP sebuf |
-| **Déploiement** | Vercel Edge Functions (60+), relay Railway, Tauri, PWA |
-| **Cache** | Redis (Upstash), cache 3 niveaux, CDN, service worker |
-
----
-
-## Données de vol
-
-Données de vol gracieusement fournies par [Wingbits](https://wingbits.com), la solution ADS-B la plus avancée du marché.
+| Area | Technologies |
+|---|---|
+| **Frontend** | TypeScript, Vite, globe.gl + Three.js, deck.gl + MapLibre GL |
+| **Desktop** | Tauri 2 (Rust) with a Node.js sidecar |
+| **AI/ML** | Ollama / Groq / OpenRouter, Transformers.js (in the browser) |
+| **API contracts** | Protocol Buffers (92 protos, 22 services), sebuf HTTP annotations |
+| **Deployment** | Vercel Edge Functions (60+), Railway relay, Tauri, PWA |
+| **Caching** | Redis (Upstash), three-tier cache, CDN, service worker |
 
 ---
 
-## Sources de données
+## Flight data
 
-Le dashboard agrège plus de 65 sources de données externes couvrant la géopolitique, la finance, l'énergie, le climat, l'aviation, la cybersécurité, le militaire, les infrastructures et l'intelligence actualités.
+Flight data is provided by [Wingbits](https://wingbits.com), an ADS-B data provider.
 
 ---
 
-## Contribuer
+## Data sources
+
+The dashboard aggregates more than 65 external data sources covering geopolitics, finance, energy, climate, aviation, cybersecurity, military activity, infrastructure, and current intelligence.
+
+---
+
+## Contributing
 
 ```bash
-npm run typecheck        # Vérification des types
-npm run build:full       # Build de production
+npm run typecheck        # Type-check the project
+npm run build:full       # Create a production build
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution guidance.
 
 ---
 
-## Licence
+## License
 
-**AGPL-3.0** pour un usage non commercial. **Licence commerciale** requise pour tout usage commercial.
+**AGPL-3.0** for non-commercial use. A **commercial license** is required for commercial use.
 
-| Cas d'usage | Autorisé ? |
-|-------------|-----------|
-| Personnel / recherche / éducation | Oui |
-| Auto-hébergement (non commercial) | Oui, avec attribution |
-| Fork et modification (non commercial) | Oui, partager le code source sous AGPL-3.0 |
-| Usage commercial / SaaS / rebranding | Nécessite une licence commerciale |
+| Use case | Permitted? |
+|---|---|
+| Personal use, research, or education | Yes |
+| Non-commercial self-hosting | Yes, with attribution |
+| Non-commercial forking and modification | Yes; share source under AGPL-3.0 |
+| Commercial use, SaaS, or rebranding | Requires a commercial license |
 
-Voir [LICENSE](LICENSE) pour les conditions complètes.
+See [LICENSE](LICENSE) for the full terms.
 
-> Fork du projet open-source [WorldMonitor](https://github.com/koala73/worldmonitor) par Elie Habib, adapté en français, amélioré et créé sur mesure pour [Jarvis](https://github.com/Grominet95/jarvis-OS).
+> This repository is a fork of [WorldMonitor](https://github.com/koala73/worldmonitor), an open-source project by Elie Habib.
