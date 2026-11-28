@@ -1,4 +1,4 @@
-/* france.ts — V6 FRANCE : port TS du proto v6_france.jsx */
+/* france.ts — V6 FRANCE : TypeScript port of the prototype v6_france.jsx */
 
 import { sparkline, type JarvisViewData, isFrenchSource, isTechNews, fmtUtc, fmtPrice, fmtChange, threatColor } from './_shared.js';
 import { fetchMultipleStocks } from '@/services/market/index.js';
@@ -7,11 +7,11 @@ const STYLE_ID = 'jarvis-france-styles';
 
 // ─── Data ────────────────────────────────────────────────────────────
 const KPIS = [
-  { label: 'VIGIPIRATE',    v: 'URG. ATT.',  sub: 'depuis 07/10/23',    tone: 'red' },
-  { label: 'OPEX ACTIVES',  v: '11',         sub: '≈ 12 400 militaires', tone: 'gold' },
-  { label: 'PROD. NUCL.',   v: '42,1 GW',    sub: '82% du parc dispo',  tone: 'accent' },
-  { label: 'CAC 40',        v: '7 942',      sub: '+0,38% · ▲',         tone: 'green' },
-  { label: 'ALERTES MÉTÉO', v: '3',          sub: 'orange · vent SO',   tone: 'gold' },
+  { label: 'VIGIPIRATE',    v: 'ATTACK EMERG.', sub: 'since 10/07/23',    tone: 'red' },
+  { label: 'ACTIVE OPS',    v: '11',         sub: '≈ 12,400 troops', tone: 'gold' },
+  { label: 'NUCLEAR OUTPUT', v: '42.1 GW',   sub: '82% of fleet available',  tone: 'accent' },
+  { label: 'CAC 40',        v: '7,942',      sub: '+0.38% · ▲',         tone: 'green' },
+  { label: 'WEATHER ALERTS', v: '3',         sub: 'orange · SW wind',   tone: 'gold' },
   { label: 'CYBER / 24H',   v: '47',         sub: '+12%',               tone: 'red' },
 ];
 
@@ -24,56 +24,56 @@ const ALERT_COLOR: Record<string, { fg: string; bg: string; line: string }> = {
 };
 
 const FR_REGIONS = [
-  { code: 'HDF', name: 'Hauts-de-France',       q: 4, r: 0, alert: 'gold',    notes: 'Manif Lille 6 oct · vigi sites' },
-  { code: 'IDF', name: 'Île-de-France',         q: 4, r: 1, alert: 'red',     notes: 'Garde renforcée · JOP héritage' },
-  { code: 'NOR', name: 'Normandie',             q: 3, r: 1, alert: 'neutral', notes: 'RAS' },
-  { code: 'GES', name: 'Grand Est',             q: 5, r: 1, alert: 'gold',    notes: 'Frontière · cyber DE/CH' },
-  { code: 'BRE', name: 'Bretagne',              q: 2, r: 2, alert: 'neutral', notes: 'Brest · sous-marins' },
-  { code: 'PDL', name: 'Pays de la Loire',      q: 3, r: 2, alert: 'neutral', notes: 'RAS' },
-  { code: 'CVL', name: 'Centre-Val de Loire',   q: 4, r: 2, alert: 'neutral', notes: 'RAS' },
-  { code: 'BFC', name: 'Bourgogne-Franche-C.',  q: 5, r: 2, alert: 'neutral', notes: 'RAS' },
-  { code: 'NAQ', name: 'Nouvelle-Aquitaine',    q: 3, r: 3, alert: 'gold',    notes: 'Manif agri · A63' },
-  { code: 'ARA', name: 'Auvergne-Rhône-Alpes',  q: 5, r: 3, alert: 'gold',    notes: 'Lyon · vigi tribunaux' },
-  { code: 'OCC', name: 'Occitanie',             q: 4, r: 4, alert: 'neutral', notes: 'RAS' },
-  { code: 'PAC', name: 'PACA',                  q: 5, r: 4, alert: 'red',     notes: 'Marseille · trafics armes' },
-  { code: 'COR', name: 'Corse',                 q: 6, r: 5, alert: 'gold',    notes: 'Tensions Bastia' },
+  { code: 'HDF', name: 'Hauts-de-France',       q: 4, r: 0, alert: 'gold',    notes: 'Lille protest Oct 6 · site security' },
+  { code: 'IDF', name: 'Île-de-France',         q: 4, r: 1, alert: 'red',     notes: 'Heightened security · Olympics legacy' },
+  { code: 'NOR', name: 'Normandie',             q: 3, r: 1, alert: 'neutral', notes: 'All clear' },
+  { code: 'GES', name: 'Grand Est',             q: 5, r: 1, alert: 'gold',    notes: 'Border · cyber DE/CH' },
+  { code: 'BRE', name: 'Bretagne',              q: 2, r: 2, alert: 'neutral', notes: 'Brest · submarines' },
+  { code: 'PDL', name: 'Pays de la Loire',      q: 3, r: 2, alert: 'neutral', notes: 'All clear' },
+  { code: 'CVL', name: 'Centre-Val de Loire',   q: 4, r: 2, alert: 'neutral', notes: 'All clear' },
+  { code: 'BFC', name: 'Bourgogne-Franche-C.',  q: 5, r: 2, alert: 'neutral', notes: 'All clear' },
+  { code: 'NAQ', name: 'Nouvelle-Aquitaine',    q: 3, r: 3, alert: 'gold',    notes: 'Farmer protest · A63' },
+  { code: 'ARA', name: 'Auvergne-Rhône-Alpes',  q: 5, r: 3, alert: 'gold',    notes: 'Lyon · courthouse security' },
+  { code: 'OCC', name: 'Occitanie',             q: 4, r: 4, alert: 'neutral', notes: 'All clear' },
+  { code: 'PAC', name: 'PACA',                  q: 5, r: 4, alert: 'red',     notes: 'Marseille · arms trafficking' },
+  { code: 'COR', name: 'Corse',                 q: 6, r: 5, alert: 'gold',    notes: 'Tensions in Bastia' },
 ];
 const DROM = [
   { code: 'GUA', name: 'Guadeloupe', alert: 'neutral' },
   { code: 'MTQ', name: 'Martinique', alert: 'neutral' },
-  { code: 'GUF', name: 'Guyane',     alert: 'gold' },
+  { code: 'GUF', name: 'French Guiana', alert: 'gold' },
   { code: 'REU', name: 'Réunion',    alert: 'neutral' },
   { code: 'MYT', name: 'Mayotte',    alert: 'red' },
 ];
 
 const POLITIQUE = [
-  { lbl: 'PRÉSIDENT',     v: 'E. Macron',    sub: 'Approbation 27% · −2' },
-  { lbl: '1ER MIN.',      v: 'S. Lecornu',   sub: 'Approbation 31% · +1' },
-  { lbl: 'AN · MAJ.',     v: 'RELATIVE',     sub: 'NFP 178 · ENS 168 · RN 142' },
-  { lbl: 'PROCHAIN VOTE', v: 'BUDGET 2026',  sub: '49.3 probable · 18 nov' },
+  { lbl: 'PRESIDENT',     v: 'E. Macron',    sub: 'Approval 27% · −2' },
+  { lbl: 'PRIME MIN.',    v: 'S. Lecornu',   sub: 'Approval 31% · +1' },
+  { lbl: 'ASSEMBLY MAJ.', v: 'MINORITY GOVT',     sub: 'NFP 178 · ENS 168 · RN 142' },
+  { lbl: 'NEXT VOTE',     v: 'BUDGET 2026',  sub: 'Art. 49.3 likely · Nov 18' },
 ];
 
 const OPEX = [
-  { name: 'Chammal',    theater: 'Levant · Irak/Syrie', troops: 600,  ships: 1, status: 'active',   since: '2014' },
-  { name: 'Daman',      theater: 'FINUL · Liban',       troops: 700,  ships: 0, status: 'active',   since: '1978' },
-  { name: 'Lynx',       theater: 'Estonie · OTAN',      troops: 350,  ships: 0, status: 'active',   since: '2017' },
-  { name: 'Aigle',      theater: 'Roumanie · OTAN',     troops: 1100, ships: 0, status: 'active',   since: '2022' },
-  { name: 'Akila',      theater: 'Mer Noire',           troops: 240,  ships: 2, status: 'active',   since: '2024' },
-  { name: 'Corymbe',    theater: 'Golfe de Guinée',     troops: 220,  ships: 1, status: 'active',   since: '1990' },
-  { name: 'Antarès',    theater: 'Atlantique N · OTAN', troops: 320,  ships: 1, status: 'active',   since: '2023' },
-  { name: 'Sagittaire', theater: 'Indo-Pacifique',      troops: 380,  ships: 2, status: 'active',   since: '2025' },
-  { name: 'Barkhane',   theater: 'Sahel · partenariat', troops: 100,  ships: 0, status: 'résiduel', since: '2014' },
-  { name: 'Sentinelle', theater: 'Métropole',           troops: 7000, ships: 0, status: 'active',   since: '2015' },
-  { name: 'Harpie',     theater: 'Guyane',              troops: 350,  ships: 0, status: 'active',   since: '2008' },
+  { name: 'Chammal',    theater: 'Levant · Iraq/Syria', troops: 600,  ships: 1, status: 'active',   since: '2014' },
+  { name: 'Daman',      theater: 'UNIFIL · Lebanon',       troops: 700,  ships: 0, status: 'active',   since: '1978' },
+  { name: 'Lynx',       theater: 'Estonia · NATO',      troops: 350,  ships: 0, status: 'active',   since: '2017' },
+  { name: 'Aigle',      theater: 'Romania · NATO',     troops: 1100, ships: 0, status: 'active',   since: '2022' },
+  { name: 'Akila',      theater: 'Black Sea',           troops: 240,  ships: 2, status: 'active',   since: '2024' },
+  { name: 'Corymbe',    theater: 'Gulf of Guinea',     troops: 220,  ships: 1, status: 'active',   since: '1990' },
+  { name: 'Antarès',    theater: 'N. Atlantic · NATO', troops: 320,  ships: 1, status: 'active',   since: '2023' },
+  { name: 'Sagittaire', theater: 'Indo-Pacific',      troops: 380,  ships: 2, status: 'active',   since: '2025' },
+  { name: 'Barkhane',   theater: 'Sahel · partnership', troops: 100,  ships: 0, status: 'residual', since: '2014' },
+  { name: 'Sentinelle', theater: 'Mainland France',           troops: 7000, ships: 0, status: 'active',   since: '2015' },
+  { name: 'Harpie',     theater: 'French Guiana',              troops: 350,  ships: 0, status: 'active',   since: '2008' },
 ];
 
 const MIX_ENERGY = [
-  { src: 'Nucléaire',  pct: 68, color: 'var(--accent)' },
-  { src: 'Hydraulique',pct: 11, color: 'var(--green)' },
-  { src: 'Éolien',     pct: 9,  color: 'var(--gold)' },
-  { src: 'Solaire',    pct: 4,  color: 'var(--gold)' },
-  { src: 'Gaz',        pct: 5,  color: 'var(--red)' },
-  { src: 'Autre',      pct: 3,  color: 'var(--fg-3)' },
+  { src: 'Nuclear',    pct: 68, color: 'var(--accent)' },
+  { src: 'Hydro',      pct: 11, color: 'var(--green)' },
+  { src: 'Wind',       pct: 9,  color: 'var(--gold)' },
+  { src: 'Solar',      pct: 4,  color: 'var(--gold)' },
+  { src: 'Gas',        pct: 5,  color: 'var(--red)' },
+  { src: 'Other',      pct: 3,  color: 'var(--fg-3)' },
 ];
 const NUKE_PLANTS = [
   { name: 'Gravelines', units: 6, cap: '5460 MW', avail: 0.83 },
@@ -84,56 +84,56 @@ const NUKE_PLANTS = [
   { name: 'Civaux',     units: 2, cap: '2990 MW', avail: 0.66 },
 ];
 
-// STATIC fallback marchés — remplacé par fetchMultipleStocks au mount
+// STATIC market fallback — replaced by fetchMultipleStocks at mount
 const MARCHES_STATIC = [
   { tk: 'CAC 40',   val: '—',    d: '…', up: true,  spark: [] as number[] },
-  { tk: 'OAT 10Y',  val: '3,42', d: '+0,03', up: false, spark: [3.30,3.34,3.36,3.39,3.40,3.41,3.42] }, // STATIC — rendement OAT non dispo sans Bloomberg
+  { tk: 'OAT 10Y',  val: '3.42', d: '+0.03', up: false, spark: [3.30,3.34,3.36,3.39,3.40,3.41,3.42] }, // STATIC — OAT yield not available without Bloomberg
   { tk: 'EUR/USD',  val: '—',    d: '…', up: false, spark: [] as number[] },
   { tk: 'Brent',    val: '—',    d: '…', up: true,  spark: [] as number[] },
-  { tk: 'Gaz TTF',  val: '—',    d: '…', up: false, spark: [] as number[] },
-  { tk: 'Or',       val: '—',    d: '…', up: true,  spark: [] as number[] },
+  { tk: 'TTF Gas',  val: '—',    d: '…', up: false, spark: [] as number[] },
+  { tk: 'Gold',     val: '—',    d: '…', up: true,  spark: [] as number[] },
 ];
 
 type MarcheRow = { tk: string; val: string; d: string; up: boolean; spark: number[] };
 
-// Symboles Yahoo Finance pour les marchés France
+// Yahoo Finance symbols for French markets
 const FRANCE_MKT = [
   { symbol: '^FCHI',    name: 'CAC 40',  display: 'CAC 40' },
   { symbol: 'EURUSD=X', name: 'EUR/USD', display: 'EUR/USD' },
   { symbol: 'BZ=F',     name: 'Brent',   display: 'Brent' },
-  { symbol: 'TTF=F',    name: 'Gaz TTF', display: 'Gaz TTF' },
-  { symbol: 'GC=F',     name: 'Or',      display: 'Or' },
+  { symbol: 'TTF=F',    name: 'TTF Gas', display: 'TTF Gas' },
+  { symbol: 'GC=F',     name: 'Gold',    display: 'Gold' },
 ];
 const SECTORS = [
-  { name: 'Luxe',   d: '+1,2%', up: true,  big: 'LVMH · KER · RMS' },
-  { name: 'Défense',d: '+2,1%', up: true,  big: 'DSY · THLS · SAF' },
-  { name: 'Banque', d: '+0,4%', up: true,  big: 'BNP · GLE · ACA' },
-  { name: 'Énergie',d: '−0,3%', up: false, big: 'TTE · ENGI · EDP' },
-  { name: 'Auto',   d: '−1,1%', up: false, big: 'STLA · RNO · MICH' },
-  { name: 'Tech',   d: '+0,9%', up: true,  big: 'CAP · ATO · STM' },
+  { name: 'Luxury', d: '+1.2%', up: true,  big: 'LVMH · KER · RMS' },
+  { name: 'Defense',d: '+2.1%', up: true,  big: 'DSY · THLS · SAF' },
+  { name: 'Banks',  d: '+0.4%', up: true,  big: 'BNP · GLE · ACA' },
+  { name: 'Energy', d: '−0.3%', up: false, big: 'TTE · ENGI · EDP' },
+  { name: 'Auto',   d: '−1.1%', up: false, big: 'STLA · RNO · MICH' },
+  { name: 'Tech',   d: '+0.9%', up: true,  big: 'CAP · ATO · STM' },
 ];
 
 const TV_FR = [
-  { id: 'lci', name: 'LCI',         tag: 'INFO 24/7',   live: 'Vote budget · AN' },
-  { id: 'bfm', name: 'BFMTV',       tag: 'INFO 24/7',   live: 'Conf. presse PM · Matignon' },
-  { id: 'f24', name: 'France 24',   tag: 'FR · EN · AR', live: 'Géopolitique · Iran' },
-  { id: 'fi',  name: 'France Info', tag: 'INFO 24/7',   live: 'Direct AN · Hémicycle' },
-  { id: 'rfi', name: 'RFI',         tag: 'RADIO',       live: 'Afrique · Sahel' },
-  { id: 'tv5', name: 'TV5 Monde',   tag: 'INTL',        live: 'Journal Afrique' },
-  { id: 'ps',  name: 'Public Sénat',tag: 'INSTITU.',    live: 'Question au gouv.' },
-  { id: 'ln',  name: 'LCP',         tag: 'INSTITU.',    live: 'Commission Finances' },
+  { id: 'lci', name: 'LCI',         tag: 'INFO 24/7',   live: 'Budget vote · Assembly' },
+  { id: 'bfm', name: 'BFMTV',       tag: 'INFO 24/7',   live: 'PM press conf. · Matignon' },
+  { id: 'f24', name: 'France 24',   tag: 'FR · EN · AR', live: 'Geopolitics · Iran' },
+  { id: 'fi',  name: 'France Info', tag: 'INFO 24/7',   live: 'Live · National Assembly' },
+  { id: 'rfi', name: 'RFI',         tag: 'RADIO',       live: 'Africa · Sahel' },
+  { id: 'tv5', name: 'TV5 Monde',   tag: 'INTL',        live: 'Africa News' },
+  { id: 'ps',  name: 'Public Sénat',tag: 'PARLIAMENT',  live: 'Questions to govt.' },
+  { id: 'ln',  name: 'LCP',         tag: 'PARLIAMENT',  live: 'Finance Committee' },
 ];
 const WEBCAMS = [
   { id: 'tro',  name: 'Trocadéro · Paris',       tag: '08:11' },
-  { id: 'marc', name: 'Vieux Port · Marseille',   tag: '08:11' },
+  { id: 'marc', name: 'Old Port · Marseille',   tag: '08:11' },
   { id: 'lyo',  name: 'Fourvière · Lyon',         tag: '08:11' },
-  { id: 'rou',  name: 'Vieille ville · Rouen',    tag: '08:11' },
+  { id: 'rou',  name: 'Old Town · Rouen',    tag: '08:11' },
 ];
 
-// Mapping EventCategory → code affiché + couleur
+// Mapping EventCategory → displayed code + color
 const CAT_COLOR: Record<string, string> = {
-  POL: 'var(--accent)', ÉCO: 'var(--gold)', DÉF: 'var(--red)',
-  SÉC: 'var(--red)', ÉNG: 'var(--accent)', INT: 'var(--gold)', DIP: 'var(--accent)',
+  POL: 'var(--accent)', ECO: 'var(--gold)', DEF: 'var(--red)',
+  SEC: 'var(--red)', ENG: 'var(--accent)', INT: 'var(--gold)', DIP: 'var(--accent)',
   conflict: 'var(--red)', military: 'var(--red)', terrorism: 'var(--red)',
   economic: 'var(--gold)', diplomatic: 'var(--accent)',
   cyber: 'var(--red)', tech: 'var(--accent)',
@@ -141,31 +141,31 @@ const CAT_COLOR: Record<string, string> = {
   health: 'var(--accent)', crime: 'var(--red)', infrastructure: 'var(--gold)', general: 'var(--fg-3)',
 };
 const EVT_LABEL: Record<string, string> = {
-  conflict: 'DÉF', military: 'DÉF', terrorism: 'SÉC',
-  economic: 'ÉCO', diplomatic: 'DIP', cyber: 'CYB', tech: 'TECH',
+  conflict: 'DEF', military: 'DEF', terrorism: 'SEC',
+  economic: 'ECO', diplomatic: 'DIP', cyber: 'CYB', tech: 'TECH',
   protest: 'SOC', disaster: 'ENV', environmental: 'ENV',
-  health: 'SAN', crime: 'SÉC', infrastructure: 'INF', general: 'INFO',
+  health: 'HLTH', crime: 'SEC', infrastructure: 'INF', general: 'INFO',
 };
 
 const FR_TECH = [
-  { id: 'fusion',  name: 'Fusion',    score: 76, rank: 2, total: 9, eyebrow: 'ITER · WEST · CEA',            tone: 'accent',  hero: 'ITER · 1er plasma Q4-2026' },
-  { id: 'quantum', name: 'Quantique', score: 70, rank: 3, total: 9, eyebrow: 'Pasqal · Alice&Bob · Quandela', tone: 'accent',  hero: 'Plan €1.8Md · 132 qbits' },
-  { id: 'energy',  name: 'Énergie',   score: 68, rank: 4, total: 9, eyebrow: 'EDF · ORANO · 56 réacteurs',   tone: 'gold',    hero: 'EPR2 · 6 réacteurs lancés' },
-  { id: 'space',   name: 'Spatial',   score: 64, rank: 4, total: 9, eyebrow: 'ArianeGroup · CNES · Kourou',  tone: 'gold',    hero: 'Ariane 7 · vol 2029' },
-  { id: 'bio',     name: 'Biotech',   score: 64, rank: 5, total: 9, eyebrow: 'Sanofi · Pasteur · INSERM',    tone: 'gold',    hero: 'Sanofi · ARN messager next-gen' },
-  { id: 'cyber',   name: 'Cyber',     score: 62, rank: 6, total: 9, eyebrow: 'ANSSI · Thales · Campus Cyber',tone: 'gold',    hero: 'Thales × Cellebrite · UE' },
-  { id: 'ai',      name: 'IA',        score: 58, rank: 6, total: 9, eyebrow: 'Mistral · INRIA · LightOn',    tone: 'neutral', hero: 'Mistral × Orange €450M' },
-  { id: 'robo',    name: 'Robotique', score: 50, rank: 7, total: 9, eyebrow: 'Aldebaran · CEA-List · NG',    tone: 'neutral', hero: 'Naval Group · drones sous-marins' },
+  { id: 'fusion',  name: 'Fusion',    score: 76, rank: 2, total: 9, eyebrow: 'ITER · WEST · CEA',            tone: 'accent',  hero: 'ITER · first plasma Q4 2026' },
+  { id: 'quantum', name: 'Quantum',   score: 70, rank: 3, total: 9, eyebrow: 'Pasqal · Alice&Bob · Quandela', tone: 'accent',  hero: '€1.8B plan · 132 qubits' },
+  { id: 'energy',  name: 'Energy',    score: 68, rank: 4, total: 9, eyebrow: 'EDF · ORANO · 56 reactors',   tone: 'gold',    hero: 'EPR2 · 6 reactors launched' },
+  { id: 'space',   name: 'Space',     score: 64, rank: 4, total: 9, eyebrow: 'ArianeGroup · CNES · Kourou',  tone: 'gold',    hero: 'Ariane 7 · flight 2029' },
+  { id: 'bio',     name: 'Biotech',   score: 64, rank: 5, total: 9, eyebrow: 'Sanofi · Pasteur · INSERM',    tone: 'gold',    hero: 'Sanofi · next-gen mRNA' },
+  { id: 'cyber',   name: 'Cyber',     score: 62, rank: 6, total: 9, eyebrow: 'ANSSI · Thales · Campus Cyber',tone: 'gold',    hero: 'Thales × Cellebrite · EU' },
+  { id: 'ai',      name: 'AI',        score: 58, rank: 6, total: 9, eyebrow: 'Mistral · INRIA · LightOn',    tone: 'neutral', hero: 'Mistral × Orange €450M' },
+  { id: 'robo',    name: 'Robotics',  score: 50, rank: 7, total: 9, eyebrow: 'Aldebaran · CEA-List · NG',    tone: 'neutral', hero: 'Naval Group · underwater drones' },
 ];
 const FR_TECH_KPI = [
-  { label: 'R&D / PIB',    v: '2,22%', sub: 'obj 3% · UE moy 2,3%',     tone: 'gold' },
-  { label: 'BREVETS / AN', v: '16 240',sub: 'OEB · rang 4 mondial',      tone: 'accent' },
-  { label: 'FRANCE 2030',  v: '54 Md€',sub: 'engagés sur 5 ans',         tone: 'accent' },
-  { label: 'LICORNES',     v: '31',    sub: '+4 / 12 mois',              tone: 'green' },
-  { label: 'CLOUD SOUV.',  v: '37%',   sub: 'SecNumCloud certifiés',     tone: 'gold' },
-  { label: 'TALENTS IA',   v: '32k',   sub: 'vs 280k US · 180k CN',     tone: 'red' },
+  { label: 'R&D / GDP',    v: '2.22%', sub: 'target 3% · EU avg 2.3%',     tone: 'gold' },
+  { label: 'PATENTS / YR', v: '16,240',sub: 'EPO · ranked 4th globally',      tone: 'accent' },
+  { label: 'FRANCE 2030',  v: '€54B',  sub: 'committed over 5 years',         tone: 'accent' },
+  { label: 'UNICORNS',     v: '31',    sub: '+4 / 12 months',              tone: 'green' },
+  { label: 'SOVEREIGN CLOUD', v: '37%', sub: 'SecNumCloud certified',     tone: 'gold' },
+  { label: 'AI TALENT',    v: '32k',   sub: 'vs 280k US · 180k CN',     tone: 'red' },
 ];
-// TECH_NEWS_FR est généré dynamiquement depuis allNews dans renderFrance
+// TECH_NEWS_FR is generated dynamically from allNews in renderFrance
 
 // ─── Hex helper ──────────────────────────────────────────────────────
 function hexPath(cx: number, cy: number, r: number): string {
@@ -221,7 +221,7 @@ function injectStyles(): void {
   letter-spacing:-0.02em;font-variant-numeric:tabular-nums; }
 .fr-kpi-sub { font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--fg-2); }
 
-/* Row 1 — hex map | politique | opex */
+/* Row 1 — hex map | politics | operations */
 .fr-row1 { display:grid;grid-template-columns:1.25fr 0.85fr 0.95fr;gap:16px; }
 
 /* Hex map */
@@ -241,7 +241,7 @@ function injectStyles(): void {
 .fr-region-notes { font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
   color:var(--fg-2);margin-top:2px; }
 
-/* Politique */
+/* Politics */
 .fr-politique { padding:18px;display:flex;flex-direction:column;gap:12px; }
 .fr-pol-row { display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid var(--line-1); }
 .fr-pol-row:last-of-type { border-bottom:none; }
@@ -265,7 +265,7 @@ function injectStyles(): void {
 .fr-opex-troops { font-family:var(--mono);font-size:10px;color:var(--fg-2);
   font-variant-numeric:tabular-nums;text-align:right; }
 
-/* Row 2 — énergie | marchés | secteurs */
+/* Row 2 — energy | markets | sectors */
 .fr-row2 { display:grid;grid-template-columns:1.1fr 1.1fr 0.9fr;gap:16px; }
 .fr-energie { padding:18px;display:flex;flex-direction:column;gap:12px; }
 .fr-mix-bar { display:flex;height:14px;border-radius:3px;overflow:hidden;border:1px solid var(--line-1); }
@@ -286,7 +286,7 @@ function injectStyles(): void {
 .fr-nuke-pct  { font-family:var(--mono);font-size:10px;color:var(--fg-0);
   text-align:right;font-variant-numeric:tabular-nums; }
 
-/* Marchés */
+/* Markets */
 .fr-marches { padding:18px;display:flex;flex-direction:column;gap:8px; }
 .fr-marche-row { display:grid;grid-template-columns:80px 90px 1fr 72px;
   gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line-1); }
@@ -295,7 +295,7 @@ function injectStyles(): void {
 .fr-val { font-family:var(--mono);font-size:11px;color:var(--fg-0);font-variant-numeric:tabular-nums; }
 .fr-delta { font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums;text-align:right; }
 
-/* Secteurs */
+/* Sectors */
 .fr-sectors { padding:18px;display:flex;flex-direction:column;gap:8px; }
 .fr-sector-row { display:flex;flex-direction:column;gap:2px;padding:6px 0;border-bottom:1px dashed var(--line-1); }
 .fr-sector-row:last-child { border-bottom:none; }
@@ -397,7 +397,7 @@ function buildHexMap(selected: string): string {
     const y = cy + 10;
     const c = ALERT_COLOR[r.alert]!;
     const isSel = r.code === selected;
-    const alertTxt = r.alert === 'red' ? '● URG' : r.alert === 'gold' ? '▲ VIG' : '○ RAS';
+    const alertTxt = r.alert === 'red' ? '● URG' : r.alert === 'gold' ? '▲ ALERT' : '○ CLEAR';
     return `<g data-code="${r.code}" style="cursor:pointer">
       <path d="${hexPath(x, y, 28)}" fill="${c.bg}"
         stroke="${isSel ? 'var(--accent)' : c.line}"
@@ -412,7 +412,7 @@ function buildHexMap(selected: string): string {
 
   const dromCells = DROM.map((d, i) => {
     const c = ALERT_COLOR[d.alert]!;
-    const alertTxt = d.alert === 'red' ? 'URG' : d.alert === 'gold' ? 'VIG' : 'RAS';
+    const alertTxt = d.alert === 'red' ? 'URG' : d.alert === 'gold' ? 'ALERT' : 'CLEAR';
     return `<g transform="translate(${i * 68}, 16)">
       <rect width="60" height="40" rx="4" fill="${c.bg}" stroke="${c.line}" stroke-width="1"/>
       <text x="30" y="18" text-anchor="middle"
@@ -425,13 +425,13 @@ function buildHexMap(selected: string): string {
   return `<svg viewBox="0 0 380 360" style="width:100%;height:360px;display:block">
     ${hexes}
     <g transform="translate(20, 290)">
-      <text x="0" y="0" style="font-family:var(--mono);font-size:9px;letter-spacing:.14em;fill:var(--fg-3);text-transform:uppercase">DROM</text>
+      <text x="0" y="0" style="font-family:var(--mono);font-size:9px;letter-spacing:.14em;fill:var(--fg-3);text-transform:uppercase">OVERSEAS</text>
       ${dromCells}
     </g>
   </svg>`;
 }
 
-// ─── RTE Eco2mix fetch (public, sans auth) ───────────────────────────
+// ─── RTE Eco2mix fetch (public, no auth) ───────────────────────────
 type MixItem = { src: string; pct: number; color: string };
 
 async function fetchRteMix(): Promise<MixItem[]> {
@@ -441,12 +441,12 @@ async function fetchRteMix(): Promise<MixItem[]> {
   const f = json?.records?.[0]?.fields;
   if (!f) return MIX_ENERGY;
   const sources: Array<[string, number, string]> = [
-    ['Nucléaire',   f['nucleaire']   ?? 0, 'var(--accent)'],
-    ['Hydraulique', f['hydraulique'] ?? 0, 'var(--green)'],
-    ['Éolien',      f['eolien']      ?? 0, 'var(--gold)'],
-    ['Solaire',     f['solaire']     ?? 0, 'var(--gold)'],
-    ['Gaz',         f['gaz']         ?? 0, 'var(--red)'],
-    ['Autre',       (f['fioul'] ?? 0) + (f['charbon'] ?? 0) + (f['bioenergies'] ?? 0), 'var(--fg-3)'],
+    ['Nuclear',     f['nucleaire']   ?? 0, 'var(--accent)'],
+    ['Hydro',       f['hydraulique'] ?? 0, 'var(--green)'],
+    ['Wind',        f['eolien']      ?? 0, 'var(--gold)'],
+    ['Solar',       f['solaire']     ?? 0, 'var(--gold)'],
+    ['Gas',         f['gaz']         ?? 0, 'var(--red)'],
+    ['Other',       (f['fioul'] ?? 0) + (f['charbon'] ?? 0) + (f['bioenergies'] ?? 0), 'var(--fg-3)'],
   ];
   const total = sources.reduce((s, [,v]) => s + Math.max(0, v), 0) || 1;
   return sources
@@ -465,7 +465,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
   let liveKpiCac = '—';
   let liveKpiCacSub = '…';
 
-  // news filtrées au mount (snapshot — les vues ne se re-montent pas à chaque refresh news)
+  // news filtered at mount (snapshot — views don't re-mount on each news refresh)
   const frNews = (data?.news ?? [])
     .filter(isFrenchSource)
     .sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime())
@@ -479,7 +479,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
     const sel = FR_REGIONS.find(r => r.code === selectedRegion) ?? FR_REGIONS[0]!;
     const selC = ALERT_COLOR[sel.alert]!;
 
-    // Patch KPI CAC 40 avec valeur live si disponible
+    // Patch the CAC 40 KPI with the live value when available
     const kpisDisplay = KPIS.map(k => {
       if (k.label === 'CAC 40') return { ...k, v: liveKpiCac, sub: liveKpiCacSub };
       return k;
@@ -507,7 +507,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
       `<div class="fr-opex-row" style="${i===OPEX.length-1?'border-bottom:none':''}">
         <span class="fr-opex-name" style="color:${o.status==='active'?'var(--accent)':'var(--gold)'}">${o.name}</span>
         <span class="fr-opex-theater">${o.theater}</span>
-        <span class="fr-opex-troops">${o.troops.toLocaleString('fr')}${o.ships?` · ${o.ships}n`:''}</span>
+        <span class="fr-opex-troops">${o.troops.toLocaleString('en-US')}${o.ships?` · ${o.ships}n`:''}</span>
       </div>`
     ).join('');
 
@@ -597,7 +597,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
           <span class="fr-news-time">${fmtUtc(n.pubDate)}</span>
         </div>
         <span class="fr-news-text">${n.title}</span>
-      </div>`) : [`<div class="fr-news-item" style="border-bottom:none;color:var(--fg-3)">Aucune actu tech FR · en attente</div>`]).join('');
+      </div>`) : [`<div class="fr-news-item" style="border-bottom:none;color:var(--fg-3)">No French tech news · waiting</div>`]).join('');
 
     const tvCells = TV_FR.map((t, i) => {
       const isSel = i === tvIdx;
@@ -638,11 +638,11 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
         </div>
         <span class="fr-news-fr-text" style="color:${alertColor}">${n.title}</span>
       </div>`;
-    }) : [`<div class="fr-news-fr-row" style="border-bottom:none;color:var(--fg-3)">Aucune actu française · en attente du flux</div>`]).join('');
+    }) : [`<div class="fr-news-fr-row" style="border-bottom:none;color:var(--fg-3)">No French news · waiting for feed</div>`]).join('');
 
     const hexMapLegend = ['red','gold','neutral'].map(t => {
       const c = ALERT_COLOR[t]!;
-      const lbl = t==='red'?'URGENT':t==='gold'?'VIGI':'RAS';
+      const lbl = t==='red'?'URGENT':t==='gold'?'ALERT':'CLEAR';
       return `<span class="fr-legend-item">
         <span class="fr-legend-swatch" style="background:${c.bg};border:1px solid ${c.line}"></span>${lbl}
       </span>`;
@@ -658,15 +658,15 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
               <span style="font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
                 color:var(--accent);text-transform:uppercase">06 · FRANCE</span>
               <div style="display:flex;align-items:baseline;gap:14px">
-                <span class="fr-title">République française</span>
+                <span class="fr-title">French Republic</span>
                 <span style="font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--fg-3)">
-                  · 68,4 M HAB · 13 RÉGIONS · 5 DROM</span>
+                  · 68.4M POP. · 13 REGIONS · 5 OVERSEAS</span>
               </div>
             </div>
             <div style="display:flex;gap:8px">
-              <button class="fr-jbtn danger">VIGIPIRATE · URG. ATT.</button>
-              <button class="fr-jbtn">NOTE DE SYNTHÈSE</button>
-              <button class="fr-jbtn solid">CONFIDENTIEL · DR</button>
+              <button class="fr-jbtn danger">VIGIPIRATE · ATTACK EMERG.</button>
+              <button class="fr-jbtn">SUMMARY NOTE</button>
+              <button class="fr-jbtn solid">CONFIDENTIAL · RESTRICTED</button>
             </div>
           </div>
 
@@ -679,7 +679,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
             <!-- Hex map -->
             <div class="fr-card fr-hexmap">
               <div class="fr-hexmap-head">
-                <span class="fr-eyebrow">RÉGIONS · ALERTE / VIGILANCE</span>
+                <span class="fr-eyebrow">REGIONS · ALERT / VIGILANCE</span>
                 <div class="fr-hexmap-legend">${hexMapLegend}</div>
               </div>
               ${buildHexMap(selectedRegion)}
@@ -694,21 +694,21 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
 
             <!-- Politique -->
             <div class="fr-card fr-politique">
-              <span class="fr-eyebrow">POLITIQUE</span>
+              <span class="fr-eyebrow">POLITICS</span>
               ${politiqueRows}
               <div class="fr-conseil">
                 <span class="fr-conseil-dot"></span>
                 <span style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--fg-1)">
-                  Conseil de défense · 14h00 · Élysée</span>
+                  Defense Council · 14:00 · Élysée</span>
               </div>
             </div>
 
             <!-- OPEX -->
             <div class="fr-card fr-opex">
               <div style="display:flex;align-items:baseline;justify-content:space-between">
-                <span class="fr-eyebrow">OPEX · 11 EN COURS</span>
+                <span class="fr-eyebrow">OPERATIONS · 11 ONGOING</span>
                 <span style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--accent);font-variant-numeric:tabular-nums">
-                  ≈ 12 400 militaires</span>
+                  ≈ 12,400 troops</span>
               </div>
               ${opexRows}
             </div>
@@ -717,29 +717,29 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
           <!-- ROW 2 -->
           <div class="fr-row2">
 
-            <!-- Énergie -->
+            <!-- Energy -->
             <div class="fr-card fr-energie">
               <div style="display:flex;align-items:baseline;justify-content:space-between">
-                <span class="fr-eyebrow">ÉNERGIE · MIX TEMPS RÉEL</span>
-                <span style="font-family:var(--serif);font-weight:300;font-size:22px;color:var(--accent);letter-spacing:-0.02em">62,4 GW</span>
+                <span class="fr-eyebrow">ENERGY · REAL-TIME MIX</span>
+                <span style="font-family:var(--serif);font-weight:300;font-size:22px;color:var(--accent);letter-spacing:-0.02em">62.4 GW</span>
               </div>
               <div class="fr-mix-bar">${mixBar}</div>
               <div class="fr-mix-legend">${mixLegend}</div>
               <div class="fr-nuke">
-                <span class="fr-eyebrow" style="margin-bottom:2px">CENTRALES · TOP 6 / 18</span>
+                <span class="fr-eyebrow" style="margin-bottom:2px">PLANTS · TOP 6 / 18</span>
                 ${nukeRows}
               </div>
             </div>
 
-            <!-- Marchés -->
+            <!-- Markets -->
             <div class="fr-card fr-marches">
-              <span class="fr-eyebrow">MARCHÉS · CLÔTURE J-1</span>
+              <span class="fr-eyebrow">MARKETS · PREVIOUS CLOSE</span>
               ${marcheRows}
             </div>
 
-            <!-- Secteurs -->
+            <!-- Sectors -->
             <div class="fr-card fr-sectors">
-              <span class="fr-eyebrow">SECTEURS CAC</span>
+              <span class="fr-eyebrow">CAC SECTORS</span>
               ${sectorRows}
             </div>
           </div>
@@ -749,25 +749,25 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
             <!-- Domain scores -->
             <div class="fr-card fr-techfr-left">
               <div style="display:flex;align-items:baseline;justify-content:space-between">
-                <span class="fr-eyebrow">TECH FR · POSITION MONDIALE</span>
-                <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.10em;color:var(--accent)">SCORE GLOBAL · 64 / RANG 4</span>
+                <span class="fr-eyebrow">FRENCH TECH · GLOBAL POSITION</span>
+                <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.10em;color:var(--accent)">OVERALL SCORE · 64 / RANK 4</span>
               </div>
               <div style="display:flex;flex-direction:column;gap:7px">${techRows}</div>
               <div style="display:flex;gap:6px;padding-top:6px;border-top:1px dashed var(--line-1);
                 font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--fg-3)">
-                <span>● BAR FR</span>
-                <span style="margin-left:12px">│ MÉDIANE 9 ACTEURS</span>
+                <span>● FRANCE BAR</span>
+                <span style="margin-left:12px">│ 9-COUNTRY MEDIAN</span>
               </div>
             </div>
 
             <!-- KPI + Champions -->
             <div style="display:flex;flex-direction:column;gap:16px">
               <div class="fr-card fr-kpi-card">
-                <span class="fr-eyebrow">R&D · BREVETS · TALENT</span>
+                <span class="fr-eyebrow">R&D · PATENTS · TALENT</span>
                 <div class="fr-kpi-grid">${kpiTiles}</div>
               </div>
               <div class="fr-card fr-champions">
-                <span class="fr-eyebrow">CHAMPIONS · ACTU PAR DOMAINE</span>
+                <span class="fr-eyebrow">CHAMPIONS · NEWS BY DOMAIN</span>
                 ${championRows}
               </div>
             </div>
@@ -775,7 +775,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
             <!-- News Tech FR -->
             <div class="fr-card fr-techfr-news">
               <div style="display:flex;align-items:baseline;justify-content:space-between">
-                <span class="fr-eyebrow">FLUX TECH FR · 24H</span>
+                <span class="fr-eyebrow">FRENCH TECH FEED · 24H</span>
                 <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--accent)">● 6 / 48</span>
               </div>
               ${techNewsRows}
@@ -788,10 +788,10 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
             <!-- TV + webcams -->
             <div class="fr-card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
               <div style="display:flex;align-items:baseline;justify-content:space-between">
-                <span class="fr-eyebrow">MÉDIAS FR · DIRECTS</span>
+                <span class="fr-eyebrow">FRENCH MEDIA · LIVE</span>
                 <div style="display:flex;gap:8px">
-                  <button class="fr-jbtn">SYNTHÈSE IA</button>
-                  <button class="fr-jbtn">SON · LCI</button>
+                  <button class="fr-jbtn">AI SUMMARY</button>
+                  <button class="fr-jbtn">AUDIO · LCI</button>
                 </div>
               </div>
               <div class="fr-tv-grid" id="fr-tv-grid">${tvCells}</div>
@@ -801,7 +801,7 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
             <!-- News FR -->
             <div class="fr-card fr-news-fr">
               <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px">
-                <span class="fr-eyebrow">FLUX FR · 24H</span>
+                <span class="fr-eyebrow">FRENCH FEED · 24H</span>
                 <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--accent)">● 9 / 142</span>
               </div>
               ${newsRows}
@@ -830,10 +830,10 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
 
   refresh();
 
-  // ─── Fetches async au mount ──────────────────────────────────────────
+  // ─── Async fetches at mount ──────────────────────────────────────────
   let destroyed = false;
 
-  // Marchés France (CAC 40, EUR/USD, Brent, TTF, Or) via le service market existant
+  // French markets (CAC 40, EUR/USD, Brent, TTF, Gold) via the existing market service
   fetchMultipleStocks(FRANCE_MKT).then(result => {
     if (destroyed || !result.data.length) return;
     const bySymbol = new Map(result.data.map(m => [m.symbol, m]));
@@ -865,14 +865,14 @@ export function renderFrance(host: HTMLElement, data?: JarvisViewData): () => vo
       liveKpiCacSub = `${sign}${(cac.change ?? 0).toFixed(2)}% · ${(cac.change ?? 0) >= 0 ? '▲' : '▼'}`;
     }
     refresh();
-  }).catch(() => { /* pas de fetch = affichage statique */ });
+  }).catch(() => { /* no fetch = static display */ });
 
-  // Mix énergétique RTE via ODRE (public, sans auth)
+  // RTE energy mix via ODRE (public, no auth)
   fetchRteMix().then(mix => {
     if (destroyed) return;
     liveMix = mix;
     refresh();
-  }).catch(() => { /* fallback statique */ });
+  }).catch(() => { /* static fallback */ });
 
   return () => {
     destroyed = true;

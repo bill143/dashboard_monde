@@ -1,31 +1,31 @@
-/* atlas.ts — V1 ATLAS : port TS du proto v1_atlas.jsx */
+/* atlas.ts — V1 ATLAS : TypeScript port of the prototype v1_atlas.jsx */
 
 import { sparkline, type JarvisViewData, threatColor, threatLabel, fmtUtc, geoRegion } from './_shared.js';
 
 const STYLE_ID = 'jarvis-atlas-styles';
 
 // ─── Static data ─────────────────────────────────────────────────────
-// LAYERS: structure statique — activation pilote les couches MapLibre à venir
+// LAYERS: static structure — toggles will drive upcoming MapLibre layers
 const LAYERS = [
-  { id: 'hot',   name: 'Points chauds',      n: 9,   tone: 'red',    active: true },
-  { id: 'conf',  name: 'Zones de conflit',   n: 5,   tone: 'red',    active: true },
-  { id: 'base',  name: 'Bases militaires',   n: 412, tone: 'accent', active: true },
-  { id: 'nuke',  name: 'Sites nucléaires',   n: 38,  tone: 'gold',   active: true },
+  { id: 'hot',   name: 'Hotspots',      n: 9,   tone: 'red',    active: true },
+  { id: 'conf',  name: 'Conflict zones',   n: 5,   tone: 'red',    active: true },
+  { id: 'base',  name: 'Military bases',   n: 412, tone: 'accent', active: true },
+  { id: 'nuke',  name: 'Nuclear sites',   n: 38,  tone: 'gold',   active: true },
   { id: 'sanct', name: 'Sanctions',          n: 27,  tone: 'neutral',active: false },
-  { id: 'econ',  name: 'Tensions éco.',      n: 14,  tone: 'neutral',active: false },
-  { id: 'weat',  name: 'Météo · alertes',    n: 6,   tone: 'neutral',active: false },
-  { id: 'cab',   name: 'Câbles sous-marins', n: 482, tone: 'neutral',active: false },
+  { id: 'econ',  name: 'Economic tensions',      n: 14,  tone: 'neutral',active: false },
+  { id: 'weat',  name: 'Weather · alerts',    n: 6,   tone: 'neutral',active: false },
+  { id: 'cab',   name: 'Undersea cables', n: 482, tone: 'neutral',active: false },
 ];
 
-// STATIC fallbacks utilisés quand allNews est vide au mount
+// STATIC fallbacks used when allNews is empty at mount
 const BRIEFINGS_STATIC = [
-  { lvl: 'HAUTE',  lkind: 'red',    time: '—',
-    title: 'Chargement des briefings…',
-    body: 'Les données géopolitiques en temps réel se chargent.' },
+  { lvl: 'CRITICAL',  lkind: 'red',    time: '—',
+    title: 'Loading briefings…',
+    body: 'Real-time geopolitical data is loading.' },
 ];
 
 const TICKER_STATIC = [
-  { src: 'JARVIS', srcColor: 'var(--accent)', text: 'Chargement du flux d\'actualités…' },
+  { src: 'JARVIS', srcColor: 'var(--accent)', text: 'Loading news feed…' },
 ];
 
 // ─── Styles ──────────────────────────────────────────────────────────
@@ -190,7 +190,7 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
 
   const layersState = LAYERS.map(l => ({ ...l }));
 
-  // ─── Briefings depuis allNews (alertes haute/élevée, triées par date) ──
+  // ─── Briefings from allNews (critical/high alerts, sorted by date) ──
   const alertNews = (data?.news ?? [])
     .filter(n => n.isAlert || n.threat?.level === 'critical' || n.threat?.level === 'high')
     .sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime())
@@ -217,7 +217,7 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
     </div>`
   ).join('');
 
-  // ─── Ticker depuis les 5 dernières actus ─────────────────────────────
+  // ─── Ticker from the 5 latest news items ─────────────────────────────
   const tickerNews = (data?.news ?? [])
     .sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime())
     .slice(0, 5);
@@ -241,23 +241,23 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
       <div class="atlas-band">
         <span class="atlas-band-num">07</span>
         <div style="display:flex;flex-direction:column;gap:4px">
-          <span class="atlas-eyebrow">SITUATION MONDIALE · 9 POINTS CHAUDS · 5 CONFLITS</span>
+          <span class="atlas-eyebrow">GLOBAL SITUATION · 9 HOTSPOTS · 5 CONFLICTS</span>
           <div style="display:flex;align-items:baseline;gap:14px">
-            <span class="atlas-band-subtitle">Ce qui bouge dans le monde aujourd'hui</span>
+            <span class="atlas-band-subtitle">What's moving in the world today</span>
             <span class="atlas-band-line"></span>
           </div>
         </div>
         <div style="flex:1"></div>
         <div style="display:flex;gap:8px">
-          <button class="atlas-jbtn active">MONDIAL</button>
+          <button class="atlas-jbtn active">GLOBAL</button>
           <button class="atlas-jbtn">EUROPE</button>
-          <button class="atlas-jbtn">MOY-OR.</button>
-          <button class="atlas-jbtn">ASIE</button>
-          <button class="atlas-jbtn">AMÉR.</button>
+          <button class="atlas-jbtn">MID-EAST</button>
+          <button class="atlas-jbtn">ASIA</button>
+          <button class="atlas-jbtn">AMER.</button>
           <span style="width:1px;background:var(--line-2);margin:0 4px;align-self:stretch"></span>
           <button class="atlas-jbtn">24H</button>
-          <button class="atlas-jbtn active">7J</button>
-          <button class="atlas-jbtn">30J</button>
+          <button class="atlas-jbtn active">7D</button>
+          <button class="atlas-jbtn">30D</button>
         </div>
       </div>
 
@@ -266,31 +266,31 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
         <!-- LAYERS -->
         <div class="atlas-layers">
           <div style="display:flex;align-items:center;justify-content:space-between">
-            <span class="atlas-eyebrow">COUCHES · 8</span>
-            <span style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.10em;cursor:pointer">+ AJOUTER</span>
+            <span class="atlas-eyebrow">LAYERS · 8</span>
+            <span style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.10em;cursor:pointer">+ ADD</span>
           </div>
           <div class="atlas-filter-wrap">
-            <input class="atlas-filter-input" placeholder="filtrer · couches" />
+            <input class="atlas-filter-input" placeholder="filter · layers" />
             <span class="atlas-filter-icon">›</span>
           </div>
           <div id="atlas-layer-list" style="display:flex;flex-direction:column;gap:2px">
             ${layersState.map(layerItemHtml).join('')}
           </div>
           <div class="atlas-legend-card">
-            <span class="atlas-eyebrow">LÉGENDE</span>
+            <span class="atlas-eyebrow">LEGEND</span>
             <div style="display:flex;flex-direction:column;gap:6px">
-              ${legendRow('var(--red)',             true,  'dot', 'Haute alerte · 9')}
-              ${legendRow('var(--gold)',            false, 'dot', 'Élevé · 14')}
-              ${legendRow('rgba(220,232,255,.5)',   false, 'dot', 'Surveillance · 23')}
-              ${legendRow('var(--accent)',          false, 'tri', 'Base militaire · 412')}
-              ${legendRow('var(--gold)',            false, 'hex', 'Nucléaire · 38')}
+              ${legendRow('var(--red)',             true,  'dot', 'Critical alert · 9')}
+              ${legendRow('var(--gold)',            false, 'dot', 'High · 14')}
+              ${legendRow('rgba(220,232,255,.5)',   false, 'dot', 'Watch · 23')}
+              ${legendRow('var(--accent)',          false, 'tri', 'Military base · 412')}
+              ${legendRow('var(--gold)',            false, 'hex', 'Nuclear · 38')}
             </div>
           </div>
         </div>
 
         <!-- MAP -->
         <div class="atlas-map-zone">
-          ${mapEl ? '' : '<div class="atlas-map-ph">CARTE · MAPLIBRE GL</div>'}
+          ${mapEl ? '' : '<div class="atlas-map-ph">MAP · MAPLIBRE GL</div>'}
           <div style="position:absolute;top:14px;left:14px;display:flex;gap:8px;z-index:2">
             <span class="atlas-chip">LAT 20.000 · LON 0.000 · Z 1.0</span>
             <span class="atlas-chip accent">PROJ · EQUIRECT</span>
@@ -309,13 +309,13 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
             ${['+','−','⌖','◷'].map(c => `<button class="atlas-zoom-btn">${c}</button>`).join('')}
           </div>
           <div class="atlas-legend-bar">
-            <span style="color:var(--fg-3);letter-spacing:.18em">LÉGENDE</span>
-            ${legendRow('var(--red)',           true,  'dot',  'HAUTE · 9')}
-            ${legendRow('var(--gold)',          false, 'dot',  'ÉLEVÉ · 14')}
-            ${legendRow('rgba(220,232,255,.5)', false, 'dot',  'SURV · 23')}
-            ${legendRow('var(--red)',           false, 'wash', 'ZONE CONFLIT · 5')}
+            <span style="color:var(--fg-3);letter-spacing:.18em">LEGEND</span>
+            ${legendRow('var(--red)',           true,  'dot',  'CRITICAL · 9')}
+            ${legendRow('var(--gold)',          false, 'dot',  'HIGH · 14')}
+            ${legendRow('rgba(220,232,255,.5)', false, 'dot',  'WATCH · 23')}
+            ${legendRow('var(--red)',           false, 'wash', 'CONFLICT ZONE · 5')}
             ${legendRow('var(--accent)',        false, 'tri',  'BASE · 412')}
-            ${legendRow('var(--gold)',          false, 'hex',  'NUCLÉAIRE · 38')}
+            ${legendRow('var(--gold)',          false, 'hex',  'NUCLEAR · 38')}
             <span style="flex:1"></span>
             <span style="color:var(--green)">● WEBGL</span>
             <span style="color:var(--fg-3)">OpenFreeMap · OSM</span>
@@ -327,15 +327,15 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
           <div class="atlas-insights-head">
             <div style="display:flex;align-items:center;justify-content:space-between">
               <span class="atlas-eyebrow">INSIGHTS · JARVIS</span>
-              <span class="atlas-badge" style="${badgeStyle('accent')}">● IA · LIVE</span>
+              <span class="atlas-badge" style="${badgeStyle('accent')}">● AI · LIVE</span>
             </div>
             <div class="atlas-summary-card">
-              <span class="atlas-eyebrow">SYNTHÈSE · 7J</span>
-              <span class="atlas-summary-text">Escalade régionale Iran-Israël dominante.
-                Pression continue sur Kharkiv. Activité PRC autour de Taïwan en hausse modérée.</span>
+              <span class="atlas-eyebrow">SUMMARY · 7D</span>
+              <span class="atlas-summary-text">Iran–Israel regional escalation dominates.
+                Continued pressure on Kharkiv. PRC activity around Taiwan rising moderately.</span>
               <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
-                <span class="atlas-tag" style="color:var(--red);background:var(--red-soft);border:1px solid rgba(229,72,77,.32)">+34% MENACES</span>
-                <span class="atlas-tag" style="color:var(--gold);background:var(--gold-soft);border:1px solid rgba(184,150,62,.32)">2 NOUVEAUX ACTEURS</span>
+                <span class="atlas-tag" style="color:var(--red);background:var(--red-soft);border:1px solid rgba(229,72,77,.32)">+34% THREATS</span>
+                <span class="atlas-tag" style="color:var(--gold);background:var(--gold-soft);border:1px solid rgba(184,150,62,.32)">2 NEW ACTORS</span>
                 <span class="atlas-tag" style="color:var(--fg-2);background:transparent;border:1px solid var(--line-2)">SOURCES · 41</span>
               </div>
             </div>
@@ -344,10 +344,10 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
             <span class="atlas-eyebrow">BRIEFINGS · 3</span>
             ${briefingCards}
             <div class="atlas-posture-card">
-              <span class="atlas-eyebrow">POSTURE STRATÉGIQUE</span>
+              <span class="atlas-eyebrow">STRATEGIC POSTURE</span>
               <div style="display:flex;align-items:baseline;gap:8px">
                 <span class="atlas-defcon">DEFCON 3</span>
-                <span style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--fg-3)">· élevé</span>
+                <span style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--fg-3)">· high</span>
               </div>
               ${sparkline([2,2,3,3,2,3,3,3,4,3,3,3], 'var(--gold)', 260, 22, true)}
             </div>
@@ -358,7 +358,7 @@ export function renderAtlas(host: HTMLElement, mapEl?: HTMLElement, data?: Jarvi
       <div class="atlas-ticker">
         <span class="atlas-badge" style="${badgeStyle('red')}">LIVE · ${(data?.news ?? []).length || '—'}</span>
         ${tickerHtml}
-        <span style="margin-left:auto;color:var(--fg-3)">${alertNews.length} alertes · ${briefings.length} briefings</span>
+        <span style="margin-left:auto;color:var(--fg-3)">${alertNews.length} alerts · ${briefings.length} briefings</span>
       </div>
     </div>`;
 

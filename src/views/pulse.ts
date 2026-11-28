@@ -1,4 +1,4 @@
-/* pulse.ts — V4 PULSE : port TS du proto v4_pulse.jsx */
+/* pulse.ts — V4 PULSE : TypeScript port of the prototype v4_pulse.jsx */
 
 import { sparkline, colorFor, type JarvisViewData, threatColor, geoRegion, fmtUtc, isWithinHours } from './_shared.js';
 
@@ -8,25 +8,25 @@ const STYLE_ID = 'jarvis-pulse-styles';
 type TlEvent = { t: number; h: string; reg: string; lvl: string; title: string; body: string };
 
 // ─── Data ────────────────────────────────────────────────────────────
-// STATIC fallback utilisé quand allNews est vide au mount
+// STATIC fallback used when allNews is empty at mount
 const TIMELINE_STATIC: TlEvent[] = [
-  { t: 0,    h: '—',     reg: 'MONDE',   lvl: 'neutral', title: 'Chargement du flux…', body: 'Les données se chargent.' },
-  { t: 1.00, h: 'MAINT.', reg: 'JARVIS', lvl: 'accent',  title: 'Pulse · en attente', body: 'Les événements apparaîtront ici.' },
+  { t: 0,    h: '—',     reg: 'WORLD',   lvl: 'neutral', title: 'Loading feed…', body: 'Data is loading.' },
+  { t: 1.00, h: 'NOW', reg: 'JARVIS', lvl: 'accent',  title: 'Pulse · waiting', body: 'Events will appear here.' },
 ];
 
 const REGIONS = [
-  { name: 'MOY-ORIENT',  evt: 28, hot: 5, lvl: 'red',    spark: [10,12,14,18,22,28,32,38,42,48] },
-  { name: 'EUROPE EST',  evt: 22, hot: 3, lvl: 'gold',   spark: [20,21,22,23,24,24,25,26,27,28] },
-  { name: 'ASIE EST',    evt: 14, hot: 2, lvl: 'accent',  spark: [12,13,13,14,14,15,15,16,16,17] },
-  { name: 'AFRIQUE',     evt: 11, hot: 2, lvl: 'gold',   spark: [8,9,9,10,11,11,12,13,13,14] },
-  { name: 'AMÉRIQUES',   evt: 5,  hot: 0, lvl: 'neutral', spark: [4,4,5,4,5,5,4,5,4,5] },
-  { name: 'OCÉANIE',     evt: 2,  hot: 0, lvl: 'neutral', spark: [1,1,1,2,1,2,1,2,1,1] },
+  { name: 'MIDDLE EAST',  evt: 28, hot: 5, lvl: 'red',    spark: [10,12,14,18,22,28,32,38,42,48] },
+  { name: 'EAST EUROPE',  evt: 22, hot: 3, lvl: 'gold',   spark: [20,21,22,23,24,24,25,26,27,28] },
+  { name: 'EAST ASIA',    evt: 14, hot: 2, lvl: 'accent',  spark: [12,13,13,14,14,15,15,16,16,17] },
+  { name: 'AFRICA',     evt: 11, hot: 2, lvl: 'gold',   spark: [8,9,9,10,11,11,12,13,13,14] },
+  { name: 'AMERICAS',   evt: 5,  hot: 0, lvl: 'neutral', spark: [4,4,5,4,5,5,4,5,4,5] },
+  { name: 'OCEANIA',     evt: 2,  hot: 0, lvl: 'neutral', spark: [1,1,1,2,1,2,1,2,1,1] },
 ];
 
 const FEEDS: [string, string | null, string][] = [
-  ['TÉHÉRAN','red','cam'],['NATANZ','red','cam'],['TEL AVIV','red','cam'],['JÉRUSALEM','gold','cam'],
+  ['TEHRAN','red','cam'],['NATANZ','red','cam'],['TEL AVIV','red','cam'],['JERUSALEM','gold','cam'],
   ['KYIV','gold','cam'],['KHARKIV','gold','cam'],['TAIPEI','accent','cam'],['DMZ','accent','cam'],
-  ['BLOOMBERG','red','tv'],['AL JAZIRA','gold','tv'],['REUTERS','red','tv'],['FRANCE 24','gold','tv'],
+  ['BLOOMBERG','red','tv'],['AL JAZEERA','gold','tv'],['REUTERS','red','tv'],['FRANCE 24','gold','tv'],
   ['AP LIVE','red','tv'],['SKYNEWS',null,'tv'],['CNN',null,'tv'],['CCTV',null,'tv'],
 ];
 
@@ -146,7 +146,7 @@ function injectStyles(): void {
 
 // ─── Builders ────────────────────────────────────────────────────────
 function tlAxis(events: TlEvent[]): string {
-  const hours = ['00:00','03:00','06:00','09:00','12:00','15:00','18:00','21:00','MAINT.'];
+  const hours = ['00:00','03:00','06:00','09:00','12:00','15:00','18:00','21:00','NOW'];
   const dots = events.map((e) => {
     const c = colorFor(e.lvl);
     const left = `${e.t * 100}%`;
@@ -173,7 +173,7 @@ function tlAxis(events: TlEvent[]): string {
 }
 
 function eventsRows(events: TlEvent[]): string {
-  if (!events.length) return `<div class="pulse-events-row" style="color:var(--fg-3);border-top:none">Chargement des événements…</div>`;
+  if (!events.length) return `<div class="pulse-events-row" style="color:var(--fg-3);border-top:none">Loading events…</div>`;
   return [...events].reverse().map((e, i) => {
     const c = colorFor(e.lvl);
     const glow = (e.lvl === 'red' || e.lvl === 'accent') ? `box-shadow:0 0 6px ${c}` : '';
@@ -186,7 +186,7 @@ function eventsRows(events: TlEvent[]): string {
         <span class="pulse-ev-title">${e.title}</span>
         <span class="pulse-ev-desc">${e.body}</span>
       </div>
-      <span class="pulse-ev-voir">VOIR ›</span>
+      <span class="pulse-ev-voir">VIEW ›</span>
     </div>`;
   }).join('');
 }
@@ -207,7 +207,7 @@ function regionCard(r: typeof REGIONS[0]): string {
   const c = colorFor(r.lvl);
   return `<div class="pulse-region-card" style="border-left:2px solid ${c}">
     <span class="pulse-region-name">${r.name}</span>
-    <div class="pulse-region-num">${r.evt}<span>évts</span></div>
+    <div class="pulse-region-num">${r.evt}<span>events</span></div>
     ${sparkline(r.spark, c, 140, 20, true)}
     <div class="pulse-region-foot">
       <span>● ${r.hot} POINTS</span>
@@ -221,7 +221,7 @@ function newsToTimeline(data: JarvisViewData | undefined): TlEvent[] {
   const items = (data?.news ?? [])
     .filter(n => isWithinHours(n.pubDate, 24) && (n.isAlert || (n.threat?.level && n.threat.level !== 'info')))
     .sort((a, b) => a.pubDate.getTime() - b.pubDate.getTime())
-    .slice(-10); // max 10 événements
+    .slice(-10); // max 10 events
   if (!items.length) return TIMELINE_STATIC;
   return items.map((n, i, arr) => {
     const msAgo = Date.now() - n.pubDate.getTime();
@@ -230,7 +230,7 @@ function newsToTimeline(data: JarvisViewData | undefined): TlEvent[] {
     const isLast = i === arr.length - 1;
     return {
       t,
-      h: isLast ? 'MAINT.' : fmtUtc(n.pubDate),
+      h: isLast ? 'NOW' : fmtUtc(n.pubDate),
       reg: geoRegion(n),
       lvl: threatColor(n) === 'neutral' ? 'neutral' : threatColor(n),
       title: n.title,
@@ -255,17 +255,17 @@ export function renderPulse(host: HTMLElement, data?: JarvisViewData): () => voi
         <div class="pulse-header">
           <span class="pulse-header-num">07</span>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <span class="pulse-header-eyebrow">PULSE · 12 MAI 2026 · 93 ÉVÉNEMENTS · 7J GLISSANT</span>
+            <span class="pulse-header-eyebrow">PULSE · 12 MAY 2026 · 93 EVENTS · ROLLING 7D</span>
             <div style="display:flex;align-items:baseline;gap:14px">
-              <span class="pulse-header-title">Le pouls du monde, heure par heure</span>
+              <span class="pulse-header-title">The world's pulse, hour by hour</span>
               <span class="pulse-header-accent-line"></span>
             </div>
           </div>
           <div class="pulse-header-filters">
             <button class="pulse-jbtn">1H</button>
             <button class="pulse-jbtn active">24H</button>
-            <button class="pulse-jbtn">7J</button>
-            <button class="pulse-jbtn">30J</button>
+            <button class="pulse-jbtn">7D</button>
+            <button class="pulse-jbtn">30D</button>
             <span class="pulse-sep"></span>
             <button class="pulse-jbtn">◀</button>
             <button class="pulse-jbtn active">⏵ LIVE</button>
@@ -276,11 +276,11 @@ export function renderPulse(host: HTMLElement, data?: JarvisViewData): () => voi
         <!-- TIMELINE -->
         <div class="pulse-tl-card">
           <div class="pulse-tl-head">
-            <span class="pulse-tl-eyebrow">CHRONOLOGIE · 24H</span>
+            <span class="pulse-tl-eyebrow">TIMELINE · 24H</span>
             <div class="pulse-tl-legend">
-              <span><span style="color:var(--red)">●</span> HAUTE · ${alertCount}</span>
-              <span><span style="color:var(--gold)">●</span> ÉLEVÉ · ${highCount}</span>
-              <span><span style="color:var(--accent)">●</span> SURV. · ${survCount}</span>
+              <span><span style="color:var(--red)">●</span> CRITICAL · ${alertCount}</span>
+              <span><span style="color:var(--gold)">●</span> HIGH · ${highCount}</span>
+              <span><span style="color:var(--accent)">●</span> WATCH · ${survCount}</span>
             </div>
           </div>
           ${tlAxis(timeline)}
@@ -290,12 +290,12 @@ export function renderPulse(host: HTMLElement, data?: JarvisViewData): () => voi
         <div class="pulse-main">
           <div class="pulse-events-card">
             <div class="pulse-events-head">
-              <span class="pulse-tl-eyebrow">ÉVÉNEMENTS · ORDRE INVERSE</span>
+              <span class="pulse-tl-eyebrow">EVENTS · NEWEST FIRST</span>
               <div style="display:flex;gap:6px">
-                <button class="pulse-jbtn active">TOUS</button>
-                <button class="pulse-jbtn">HAUTE</button>
-                <button class="pulse-jbtn">ÉLEVÉ</button>
-                <button class="pulse-jbtn">SURV.</button>
+                <button class="pulse-jbtn active">ALL</button>
+                <button class="pulse-jbtn">CRITICAL</button>
+                <button class="pulse-jbtn">HIGH</button>
+                <button class="pulse-jbtn">WATCH</button>
               </div>
             </div>
             ${eventsRows(timeline)}
@@ -303,19 +303,19 @@ export function renderPulse(host: HTMLElement, data?: JarvisViewData): () => voi
           <div class="pulse-side">
             <div class="pulse-map-card">
               <div style="display:flex;align-items:center;justify-content:space-between">
-                <span class="pulse-tl-eyebrow">CARTE · POINTS CHAUDS</span>
-                <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.10em;color:var(--accent)">PLEIN ÉCRAN ›</span>
+                <span class="pulse-tl-eyebrow">MAP · HOTSPOTS</span>
+                <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.10em;color:var(--accent)">FULL SCREEN ›</span>
               </div>
-              <div class="pulse-map-placeholder">CARTE · ATLAS</div>
+              <div class="pulse-map-placeholder">MAP · ATLAS</div>
             </div>
             <div class="pulse-defcon-card">
-              <span class="pulse-tl-eyebrow">POSTURE STRATÉGIQUE · IA</span>
+              <span class="pulse-tl-eyebrow">STRATEGIC POSTURE · AI</span>
               <div style="display:flex;align-items:baseline;gap:10px">
                 <span class="pulse-defcon-num">DEFCON 3</span>
-                <span class="pulse-defcon-sub">· +1 EN 7J</span>
+                <span class="pulse-defcon-sub">· +1 IN 7D</span>
               </div>
-              <span class="pulse-defcon-desc">Trois acteurs nucléaires impliqués simultanément.
-                Seuil critique non atteint — surveillance active recommandée sur 72h.</span>
+              <span class="pulse-defcon-desc">Three nuclear powers involved at the same time.
+                Critical threshold not reached — active monitoring recommended for 72h.</span>
               ${sparkline([2,2,3,3,2,3,3,3,4,3,3,3], 'var(--gold)', 300, 26, true)}
             </div>
           </div>
@@ -324,9 +324,9 @@ export function renderPulse(host: HTMLElement, data?: JarvisViewData): () => voi
         <!-- FEEDS -->
         <div class="pulse-feeds-card">
           <div class="pulse-feeds-head">
-            <span class="pulse-tl-eyebrow">FLUX LIVE · TV + WEBCAMS · 27 SOURCES</span>
+            <span class="pulse-tl-eyebrow">LIVE FEEDS · TV + WEBCAMS · 27 SOURCES</span>
             <div style="display:flex;gap:6px">
-              <button class="pulse-jbtn active">TOUS</button>
+              <button class="pulse-jbtn active">ALL</button>
               <button class="pulse-jbtn">TV</button>
               <button class="pulse-jbtn">WEBCAMS</button>
             </div>

@@ -1,4 +1,4 @@
-/* tech.ts — V5 TECH : port TS du proto v5_tech.jsx */
+/* tech.ts — V5 TECH : TypeScript port of the prototype v5_tech.jsx */
 
 import { colorFor, isTechNews, threatColor, type JarvisViewData } from './_shared.js';
 
@@ -6,29 +6,29 @@ const STYLE_ID = 'jarvis-tech-styles';
 
 // ─── Data ────────────────────────────────────────────────────────────
 const ACTORS = [
-  { code: 'US', name: 'États-Unis', geo: 'United States of America' },
-  { code: 'CN', name: 'Chine',      geo: 'China' },
+  { code: 'US', name: 'United States', geo: 'United States of America' },
+  { code: 'CN', name: 'China',      geo: 'China' },
   { code: 'FR', name: 'France',     geo: 'France' },
-  { code: 'UK', name: 'Royaume-Uni',geo: 'United Kingdom' },
-  { code: 'DE', name: 'Allemagne',  geo: 'Germany' },
-  { code: 'JP', name: 'Japon',      geo: 'Japan' },
-  { code: 'IL', name: 'Israël',     geo: 'Israel' },
-  { code: 'IN', name: 'Inde',       geo: 'India' },
-  { code: 'RU', name: 'Russie',     geo: 'Russia' },
+  { code: 'UK', name: 'United Kingdom',geo: 'United Kingdom' },
+  { code: 'DE', name: 'Germany',    geo: 'Germany' },
+  { code: 'JP', name: 'Japan',      geo: 'Japan' },
+  { code: 'IL', name: 'Israel',     geo: 'Israel' },
+  { code: 'IN', name: 'India',      geo: 'India' },
+  { code: 'RU', name: 'Russia',     geo: 'Russia' },
 ];
 const ACTOR_BY_CODE = Object.fromEntries(ACTORS.map(a => [a.code, a]));
 
 const DOMAINS = [
-  { id: 'ai',      name: 'IA',        eyebrow: 'intelligence',      delta: '+12%', lvl: 'accent' },
-  { id: 'robo',    name: 'Robotique', eyebrow: 'humanoïdes & ind.', delta: '+24%', lvl: 'gold' },
-  { id: 'quantum', name: 'Quantique', eyebrow: 'qbits utiles',      delta: '+7%',  lvl: 'accent' },
+  { id: 'ai',      name: 'AI',        eyebrow: 'intelligence',      delta: '+12%', lvl: 'accent' },
+  { id: 'robo',    name: 'Robotics',  eyebrow: 'humanoid & industrial', delta: '+24%', lvl: 'gold' },
+  { id: 'quantum', name: 'Quantum',   eyebrow: 'useful qubits',      delta: '+7%',  lvl: 'accent' },
   { id: 'fusion',  name: 'Fusion',    eyebrow: 'Q>1 commercial',    delta: '+9%',  lvl: 'accent' },
-  { id: 'space',   name: 'Spatial',   eyebrow: 'accès orbital',     delta: '+18%', lvl: 'accent' },
-  { id: 'bio',     name: 'Biotech',   eyebrow: 'thérapies & édit.', delta: '+11%', lvl: 'accent' },
-  { id: 'cyber',   name: 'Cyber',     eyebrow: 'offense & def.',    delta: '+14%', lvl: 'neutral' },
-  { id: 'energy',  name: 'Énergie',   eyebrow: 'solaire · batteries',delta: '+16%', lvl: 'gold' },
+  { id: 'space',   name: 'Space',     eyebrow: 'orbital access',     delta: '+18%', lvl: 'accent' },
+  { id: 'bio',     name: 'Biotech',   eyebrow: 'therapies & editing', delta: '+11%', lvl: 'accent' },
+  { id: 'cyber',   name: 'Cyber',     eyebrow: 'offense & defense',    delta: '+14%', lvl: 'neutral' },
+  { id: 'energy',  name: 'Energy',    eyebrow: 'solar · batteries',delta: '+16%', lvl: 'gold' },
 ];
-const GLOBAL_META = { id: 'global', name: 'Vue globale', eyebrow: 'moyenne 8 domaines', delta: '+13%', lvl: 'accent' };
+const GLOBAL_META = { id: 'global', name: 'Global view', eyebrow: '8-domain average', delta: '+13%', lvl: 'accent' };
 
 const MATRIX: Record<string, Record<string, number>> = {
   ai:      { US:92, CN:78, FR:58, UK:60, DE:52, JP:48, IL:71, IN:48, RU:22 },
@@ -42,58 +42,58 @@ const MATRIX: Record<string, Record<string, number>> = {
 };
 
 const PROFILE: Record<string, Record<string, { f: string; w: string }>> = {
-  ai:      { US:{f:'Compute · capital · talents',       w:'Coût énergie · TSMC'},
-             CN:{f:'DeepSeek · Qwen · données',          w:'Sanctions chips'},
-             FR:{f:'Mistral · INRIA · talents math',     w:'Capital · compute'},
-             UK:{f:'DeepMind · ARM · safety',            w:'Capital risque limité'},
-             IL:{f:'AI21 · sécurité · militaire',        w:'Échelle marché'} },
-  robo:    { US:{f:'Figure · Tesla Optimus · Boston Dyn.',w:'Coût main d\'œuvre'},
-             CN:{f:'Unitree · BYD · Xiaomi · volume',    w:'Soft real-time avancé'},
-             JP:{f:'Toyota · Honda · héritage industriel',w:'Coût production'},
-             DE:{f:'Kuka · Festo · industriel',          w:'Humanoïdes en retard'},
-             FR:{f:'Aldebaran · CEA · Naval Group',      w:'Pas de champion grand public'} },
-  quantum: { US:{f:'IBM · Google · IonQ · capital',     w:'Coût · mise à l\'échelle'},
-             CN:{f:'Hefei lab · Jiuzhang · USTC',        w:'Sanctions composants'},
-             FR:{f:'Alice&Bob · Pasqal · Quandela · plan €1.8B',w:'Volume production'},
-             UK:{f:'Oxford Quantum · National Quantum Strategy',w:'Capital industriel'} },
-  fusion:  { US:{f:'Helion · CFS · NIF · capital privé $7B',w:'Pré-grid · délais'},
-             FR:{f:'ITER Cadarache · CEA · WEST',        w:'Calendrier ITER glissant'},
-             CN:{f:'EAST tokamak · BEST 2025',           w:'Maturité industrielle'},
-             UK:{f:'JET legacy · STEP 2040',             w:'Capital privé limité'} },
-  space:   { US:{f:'SpaceX · Starship · Starlink 8k+',  w:'Concentration acteur'},
-             CN:{f:'CASC · Tiangong · Long March',       w:'Réutilisable en retard'},
-             FR:{f:'ArianeGroup · CNES · Kourou',        w:'Coût lanceur vs SpaceX'},
-             IN:{f:'ISRO · Chandrayaan · coût bas',      w:'Capacité lourde'} },
-  bio:     { US:{f:'FDA · NIH · CRISPR · BioNTech US',  w:'Coût soins'},
-             UK:{f:'AstraZeneca · Sanger · NHS data',    w:'Capital risque post-Brexit'},
-             CN:{f:'BGI · CanSino · vitesse essais',     w:'Confiance internationale'},
-             FR:{f:'Pasteur · Sanofi · INSERM',          w:'Sorties startups limitées'} },
-  cyber:   { US:{f:'NSA · CISA · cloud hyperscale',     w:'Surface critique massive'},
-             IL:{f:'8200 · Check Point · NSO · écosystème',w:'Petite échelle interne'},
-             RU:{f:'Offensive · APT · GRU',              w:'Défense privée faible'},
-             FR:{f:'ANSSI · Thales · Atos · Campus Cyber',w:'Souveraineté cloud'} },
-  energy:  { US:{f:'Shale · nucléaire · solaire ferme', w:'Lobby fossile'},
-             CN:{f:'80% solaire mondial · CATL · sodium-ion',w:'Charbon · dette locale'},
-             DE:{f:'Wind · Energiewende · hydrogène',    w:'Sortie nucléaire'},
-             FR:{f:'Nucléaire 70% · EDF · ITER · EPR2', w:'Vieillissement parc'} },
+  ai:      { US:{f:'Compute · capital · talent',       w:'Energy cost · TSMC'},
+             CN:{f:'DeepSeek · Qwen · data',          w:'Sanctions chips'},
+             FR:{f:'Mistral · INRIA · math talent',     w:'Capital · compute'},
+             UK:{f:'DeepMind · ARM · safety',            w:'Limited venture capital'},
+             IL:{f:'AI21 · security · military',        w:'Market scale'} },
+  robo:    { US:{f:'Figure · Tesla Optimus · Boston Dyn.',w:'Labor cost'},
+             CN:{f:'Unitree · BYD · Xiaomi · volume',    w:'Advanced soft real-time'},
+             JP:{f:'Toyota · Honda · industrial heritage',w:'Production cost'},
+             DE:{f:'Kuka · Festo · industrial',          w:'Behind on humanoids'},
+             FR:{f:'Aldebaran · CEA · Naval Group',      w:'No consumer champion'} },
+  quantum: { US:{f:'IBM · Google · IonQ · capital',     w:'Cost · scaling'},
+             CN:{f:'Hefei lab · Jiuzhang · USTC',        w:'Component sanctions'},
+             FR:{f:'Alice&Bob · Pasqal · Quandela · €1.8B plan',w:'Production volume'},
+             UK:{f:'Oxford Quantum · National Quantum Strategy',w:'Industrial capital'} },
+  fusion:  { US:{f:'Helion · CFS · NIF · $7B private capital',w:'Pre-grid · delays'},
+             FR:{f:'ITER Cadarache · CEA · WEST',        w:'ITER schedule slipping'},
+             CN:{f:'EAST tokamak · BEST 2025',           w:'Industrial maturity'},
+             UK:{f:'JET legacy · STEP 2040',             w:'Limited private capital'} },
+  space:   { US:{f:'SpaceX · Starship · Starlink 8k+',  w:'Single-player concentration'},
+             CN:{f:'CASC · Tiangong · Long March',       w:'Behind on reusability'},
+             FR:{f:'ArianeGroup · CNES · Kourou',        w:'Launcher cost vs SpaceX'},
+             IN:{f:'ISRO · Chandrayaan · low cost',      w:'Heavy-lift capacity'} },
+  bio:     { US:{f:'FDA · NIH · CRISPR · BioNTech US',  w:'Healthcare cost'},
+             UK:{f:'AstraZeneca · Sanger · NHS data',    w:'Post-Brexit venture capital'},
+             CN:{f:'BGI · CanSino · trial speed',     w:'International trust'},
+             FR:{f:'Pasteur · Sanofi · INSERM',          w:'Limited startup exits'} },
+  cyber:   { US:{f:'NSA · CISA · cloud hyperscale',     w:'Massive critical attack surface'},
+             IL:{f:'8200 · Check Point · NSO · ecosystem',w:'Small domestic scale'},
+             RU:{f:'Offensive · APT · GRU',              w:'Weak private-sector defense'},
+             FR:{f:'ANSSI · Thales · Atos · Campus Cyber',w:'Cloud sovereignty'} },
+  energy:  { US:{f:'Shale · nuclear · utility solar', w:'Fossil-fuel lobby'},
+             CN:{f:'80% of global solar · CATL · sodium-ion',w:'Coal · local debt'},
+             DE:{f:'Wind · Energiewende · hydrogen',    w:'Nuclear phase-out'},
+             FR:{f:'70% nuclear · EDF · ITER · EPR2', w:'Aging reactor fleet'} },
 };
 
 const TECH_NEWS = [
-  { t:'−02m', dom:'fusion',  actors:['US'], src:'BLOOMBERG',     lvl:'red',    title:'Commonwealth Fusion · SPARC atteint Q=2.4',    body:'1ère démonstration Q>1 net en tokamak commercial.' },
-  { t:'−06m', dom:'space',   actors:['US'], src:'REUTERS',       lvl:'accent', title:'Starship V3 · 1er retour cargo orbital',       body:'Catch tour 2 réussi. Cadence 1/sem visée Q3.' },
-  { t:'−12m', dom:'robo',    actors:['CN'], src:'SCMP',          lvl:'gold',   title:'Unitree H2 · 50k unités déployées chez BYD',   body:'Coût unitaire $11.8k. Software stack Tencent.' },
-  { t:'−18m', dom:'ai',      actors:['US'], src:'FT',            lvl:'accent', title:'Anthropic lève $5B série G · valo $200B',      body:'Lead GIC + AMZN. Focus inference & sécurité.' },
-  { t:'−24m', dom:'quantum', actors:['FR'], src:'LES ÉCHOS',     lvl:'accent', title:'Pasqal lève €100M · cap quantique français',   body:'Plan France 2030 · 132 qbits atomes neutres.' },
-  { t:'−33m', dom:'bio',     actors:['US','UK'], src:'STAT',     lvl:'accent', title:'FDA approuve thérapie CRISPR drépanocytose élargie', body:'Vertex/CRISPR Tx · 1ère indication pédiatrique.' },
-  { t:'−41m', dom:'cyber',   actors:['US','CN'], src:'WIRED',    lvl:'red',    title:'Volt Typhoon · nouvelle vague infra US',       body:'CISA confirme 14 opérateurs eau/élec compromis.' },
-  { t:'−55m', dom:'energy',  actors:['CN'], src:'BNEF',          lvl:'gold',   title:'CATL · batterie sodium-ion 200Wh/kg',          body:'Production série Q3. Coût −30% vs LFP.' },
-  { t:'−1h',  dom:'ai',      actors:['US','CN'], src:'BLOOMBERG',lvl:'red',    title:'Sénat US adopte EXPORT CONTROL ACT v3',        body:'Restrictions modèles >10²⁶ FLOPS.' },
-  { t:'−1h',  dom:'space',   actors:['FR'], src:'AP',            lvl:'gold',   title:'ESA · Ariane 7 sélectionnée Vulcain-3X',       body:'1er vol 2029. Capacité GTO 12t réutilisable.' },
-  { t:'−2h',  dom:'robo',    actors:['US','DE'], src:'NIKKEI',   lvl:'neutral',title:'Figure × BMW · 4000 robots déployés',         body:'Spartanburg → 12 usines US d\'ici fin 2026.' },
-  { t:'−2h',  dom:'fusion',  actors:['FR'], src:'LE MONDE',      lvl:'accent', title:'ITER · 1er plasma confirmé pour Q4-2026',      body:'Calendrier tenu après glissement, Cadarache.' },
-  { t:'−3h',  dom:'ai',      actors:['FR'], src:'L\'USINE NOUVELLE',lvl:'accent',title:'Mistral × Orange · contrat €450M cloud souverain',body:'Inference public pour ministères français.' },
-  { t:'−3h',  dom:'quantum', actors:['US'], src:'NATURE',        lvl:'neutral',title:'IBM Condor-2 · 1121 qbits supraconducteurs',   body:'Erreur logique sous 10⁻³ démontrée.' },
-  { t:'−4h',  dom:'cyber',   actors:['FR','IL'], src:'REUTERS',  lvl:'gold',   title:'Thales × Cellebrite · partenariat européen',   body:'Plateforme forensique mobile homologuée UE.' },
+  { t:'−02m', dom:'fusion',  actors:['US'], src:'BLOOMBERG',     lvl:'red',    title:'Commonwealth Fusion · SPARC reaches Q=2.4',    body:'First net Q>1 demonstration in a commercial tokamak.' },
+  { t:'−06m', dom:'space',   actors:['US'], src:'REUTERS',       lvl:'accent', title:'Starship V3 · first orbital cargo return',       body:'Tower 2 catch succeeded. Targeting weekly cadence by Q3.' },
+  { t:'−12m', dom:'robo',    actors:['CN'], src:'SCMP',          lvl:'gold',   title:'Unitree H2 · 50k units deployed at BYD',   body:'Unit cost $11.8k. Tencent software stack.' },
+  { t:'−18m', dom:'ai',      actors:['US'], src:'FT',            lvl:'accent', title:'Anthropic raises $5B Series G · $200B valuation',      body:'Led by GIC + AMZN. Focus on inference & safety.' },
+  { t:'−24m', dom:'quantum', actors:['FR'], src:'LES ÉCHOS',     lvl:'accent', title:'Pasqal raises €100M · French quantum push',   body:'France 2030 plan · 132 neutral-atom qubits.' },
+  { t:'−33m', dom:'bio',     actors:['US','UK'], src:'STAT',     lvl:'accent', title:'FDA approves expanded CRISPR sickle-cell therapy', body:'Vertex/CRISPR Tx · first pediatric indication.' },
+  { t:'−41m', dom:'cyber',   actors:['US','CN'], src:'WIRED',    lvl:'red',    title:'Volt Typhoon · new wave against US infrastructure',       body:'CISA confirms 14 water/power operators compromised.' },
+  { t:'−55m', dom:'energy',  actors:['CN'], src:'BNEF',          lvl:'gold',   title:'CATL · 200Wh/kg sodium-ion battery',          body:'Mass production in Q3. Cost −30% vs LFP.' },
+  { t:'−1h',  dom:'ai',      actors:['US','CN'], src:'BLOOMBERG',lvl:'red',    title:'US Senate passes EXPORT CONTROL ACT v3',        body:'Restrictions on models >10²⁶ FLOPS.' },
+  { t:'−1h',  dom:'space',   actors:['FR'], src:'AP',            lvl:'gold',   title:'ESA · Ariane 7 selects Vulcain-3X',       body:'First flight 2029. Reusable 12t GTO capacity.' },
+  { t:'−2h',  dom:'robo',    actors:['US','DE'], src:'NIKKEI',   lvl:'neutral',title:'Figure × BMW · 4,000 robots deployed',         body:'Spartanburg → 12 US plants by end of 2026.' },
+  { t:'−2h',  dom:'fusion',  actors:['FR'], src:'LE MONDE',      lvl:'accent', title:'ITER · first plasma confirmed for Q4 2026',      body:'Schedule held after earlier slip, Cadarache.' },
+  { t:'−3h',  dom:'ai',      actors:['FR'], src:'L\'USINE NOUVELLE',lvl:'accent',title:'Mistral × Orange · €450M sovereign cloud contract',body:'Public-sector inference for French ministries.' },
+  { t:'−3h',  dom:'quantum', actors:['US'], src:'NATURE',        lvl:'neutral',title:'IBM Condor-2 · 1,121 superconducting qubits',   body:'Logical error below 10⁻³ demonstrated.' },
+  { t:'−4h',  dom:'cyber',   actors:['FR','IL'], src:'REUTERS',  lvl:'gold',   title:'Thales × Cellebrite · European partnership',   body:'EU-certified mobile forensics platform.' },
 ];
 
 // ─── Live news mapping ───────────────────────────────────────────────
@@ -101,11 +101,11 @@ type TechNewsItem = { t: string; dom: string; actors: string[]; src: string; lvl
 
 const GEO_PATTERNS: [RegExp, string][] = [
   [/états-unis|usa|washington|américain|silicon valley|nasa|spacex|anthropic|openai|helion|cfs|nif/i, 'US'],
-  [/chine|beijing|chinese|pékin|xinhua|alibaba|tencent|baidu|huawei|unitree|catl|cctv|cnpc|deepseek|qwen/i, 'CN'],
+  [/chine|china|beijing|chinese|pékin|xinhua|alibaba|tencent|baidu|huawei|unitree|catl|cctv|cnpc|deepseek|qwen/i, 'CN'],
   [/france|paris|français|élysée|mistral|pasqal|ariane|iter|cea|thales|sanofi|anssi|atos|inria|inserm/i, 'FR'],
   [/royaume-uni|uk\b|london|britannique|astrazeneca|\barm\b|deepmind|jet\b|step\b/i, 'UK'],
-  [/allemagne|berlin|allemand|volkswagen|\bbmw\b|siemens|kuka|festo|energiewende/i, 'DE'],
-  [/japon|tokyo|japonais|toyota|honda|sony|nikkei|softbank/i, 'JP'],
+  [/allemagne|germany|german|berlin|allemand|volkswagen|\bbmw\b|siemens|kuka|festo|energiewende/i, 'DE'],
+  [/japon|japan|tokyo|japonais|toyota|honda|sony|nikkei|softbank/i, 'JP'],
   [/israël|israel|tel aviv|israelien|check point|cellebrite|unit 8200|nso\b/i, 'IL'],
   [/\binde\b|india|bangalore|isro|mumbai|delhi|chandrayaan/i, 'IN'],
   [/russie|russia|moscow|moscou|kremlin|poutine|\bapt\b|\bgru\b|volt typhoon/i, 'RU'],
@@ -117,11 +117,11 @@ function domFromNews(n: { title: string; threat?: { category?: string } }): stri
   const t = n.title.toLowerCase();
   if (/\bia\b| ai |llm|gpt|mistral|anthropic|deepseek|claude|gemini|qwen|neural|chatbot/.test(t)) return 'ai';
   if (/robot|humano|optimus|unitree|figure/.test(t)) return 'robo';
-  if (/quantique|quantum|qbit|qubits?|supraconducteur/.test(t)) return 'quantum';
+  if (/quantique|quantum|qbit|qubits?|supraconducteur|superconduct/.test(t)) return 'quantum';
   if (/fusion|tokamak|iter|sparc|helion|plasma/.test(t)) return 'fusion';
-  if (/spatial|satellite|orbital|lanceur|ariane|spacex|fusée|rocket|isro|nasa\b/.test(t)) return 'space';
-  if (/crispr|vaccin|thérapie|adn|biotech|génomique|médicament|fda\b/.test(t)) return 'bio';
-  if (/solaire|batterie|nucléaire|nucl|énergie|energie|catl|epr/.test(t)) return 'energy';
+  if (/spatial|space|satellite|orbital|lanceur|ariane|spacex|fusée|rocket|isro|nasa\b/.test(t)) return 'space';
+  if (/crispr|vaccin|thérapie|therapy|adn|dna|biotech|génomique|genomic|médicament|drug|fda\b/.test(t)) return 'bio';
+  if (/solaire|solar|batterie|batter|nucléaire|nucl|énergie|energie|energy|catl|epr/.test(t)) return 'energy';
   if (cat === 'tech') return 'ai';
   return 'ai';
 }
@@ -378,13 +378,13 @@ function renderHero(
 
     const forcesSvg = profDom ? `
       <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line-1)">
-        <div class="tech-eyebrow">SUR ${dom.name.toUpperCase()}</div>
+        <div class="tech-eyebrow">ON ${dom.name.toUpperCase()}</div>
         <div>
-          <div class="tech-forces-lbl" style="color:var(--green)">+ FORCES</div>
+          <div class="tech-forces-lbl" style="color:var(--green)">+ STRENGTHS</div>
           <div class="tech-forces-text">${profDom.f}</div>
         </div>
         <div>
-          <div class="tech-forces-lbl" style="color:var(--red)">− FAIBLESSES</div>
+          <div class="tech-forces-lbl" style="color:var(--red)">− WEAKNESSES</div>
           <div class="tech-forces-text">${profDom.w}</div>
         </div>
       </div>` : '';
@@ -392,8 +392,8 @@ function renderHero(
     profileHtml = `<div class="tech-profile">
       <div style="display:flex;align-items:baseline;justify-content:space-between">
         <span style="font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;
-          text-transform:uppercase;color:var(--accent)">FICHE PAYS</span>
-        <button class="tech-jbtn" id="tech-profile-close" style="padding:4px 10px">FERMER ✕</button>
+          text-transform:uppercase;color:var(--accent)">COUNTRY PROFILE</span>
+        <button class="tech-jbtn" id="tech-profile-close" style="padding:4px 10px">CLOSE ✕</button>
       </div>
       <div style="display:flex;align-items:baseline;gap:12px">
         <span class="tech-profile-code">${a.code}</span>
@@ -401,11 +401,11 @@ function renderHero(
       </div>
       <div style="display:flex;gap:14px">
         <div class="tech-profile-stat">
-          <div class="tech-profile-stat-lbl">SCORE GLOBAL</div>
+          <div class="tech-profile-stat-lbl">OVERALL SCORE</div>
           <div class="tech-profile-stat-val">${avg}</div>
         </div>
         <div class="tech-profile-stat">
-          <div class="tech-profile-stat-lbl">LEADER DANS</div>
+          <div class="tech-profile-stat-lbl">LEADS IN</div>
           <div class="tech-profile-stat-val${leadIn.length?' accent':''}">
             ${leadIn.length}<span style="font-family:var(--mono);font-size:12px;color:var(--fg-3);margin-left:4px">/ 8</span>
           </div>
@@ -413,7 +413,7 @@ function renderHero(
       </div>
       ${leadIn.length ? `<div class="tech-lead-pills">${leadIn.map(d => `<span class="tech-lead-pill">${d.name}</span>`).join('')}</div>` : ''}
       <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--line-1)">
-        <div class="tech-eyebrow" style="margin-bottom:4px">SCORES PAR DOMAINE</div>
+        <div class="tech-eyebrow" style="margin-bottom:4px">SCORES BY DOMAIN</div>
         ${domRows}
       </div>
       ${forcesSvg}
@@ -500,8 +500,8 @@ function renderMatrix(
   }).join('');
 
   host.innerHTML = `<div class="tech-eyebrow" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
-    <span>MATRICE COMPLÈTE · 8 DOMAINES × 9 ACTEURS</span>
-    <span style="color:var(--fg-3);font-size:9.5px">cliquer ligne · changer domaine · cliquer col · sélectionner pays</span>
+    <span>FULL MATRIX · 8 DOMAINS × 9 COUNTRIES</span>
+    <span style="color:var(--fg-3);font-size:9.5px">click row · change domain · click column · select country</span>
   </div>
   <div class="tech-matrix-grid" style="grid-template-columns:170px repeat(${ACTORS.length},1fr)">
     <div></div>${actorCols}${rows}
@@ -534,17 +534,17 @@ function renderNews(host: HTMLElement, selected: string | null, liveNews: TechNe
         <span class="tech-news-title">${n.title}</span>
         <span class="tech-news-desc">${n.body}</span>
       </div>
-      <span class="tech-news-voir">VOIR ›</span>
+      <span class="tech-news-voir">VIEW ›</span>
     </div>`;
   }).join('');
 
   host.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-    <span class="tech-eyebrow">FLUX · TOUS DOMAINES${selected?` · ${actorName}`:''}</span>
+    <span class="tech-eyebrow">FEED · ALL DOMAINS${selected?` · ${actorName}`:''}</span>
     <div style="display:flex;gap:6px">
-      <button class="tech-jbtn active">TOUS</button>
-      <button class="tech-jbtn">RUPTURE</button>
-      <button class="tech-jbtn">POLITIQUE</button>
-      <button class="tech-jbtn">MARCHÉS</button>
+      <button class="tech-jbtn active">ALL</button>
+      <button class="tech-jbtn">BREAKTHROUGH</button>
+      <button class="tech-jbtn">POLICY</button>
+      <button class="tech-jbtn">MARKETS</button>
     </div>
   </div>
   ${rows}`;
@@ -569,9 +569,9 @@ export function renderTech(host: HTMLElement, data?: JarvisViewData): () => void
         <div class="tech-header">
           <span class="tech-header-num">09</span>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <span class="tech-eyebrow">TECH · 12 MAI 2026 · 8 DOMAINES · CLIQUER UN PAYS</span>
+            <span class="tech-eyebrow">TECH · 12 MAY 2026 · 8 DOMAINS · CLICK A COUNTRY</span>
             <div style="display:flex;align-items:baseline;gap:14px">
-              <span class="tech-title">Qui mène la course · état mondial des technologies</span>
+              <span class="tech-title">Who's leading the race · global state of technology</span>
               <span class="tech-accent-line"></span>
             </div>
           </div>
