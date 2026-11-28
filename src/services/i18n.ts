@@ -63,8 +63,6 @@ async function ensureLanguageLoaded(lng: string): Promise<SupportedLanguage> {
 
 // Initialize i18n
 export async function initI18n(): Promise<void> {
-  if (!localStorage.getItem('i18nextLng')) localStorage.setItem('i18nextLng', 'fr');
-
   if (i18next.isInitialized) {
     const currentLanguage = normalizeLanguage(i18next.language || 'en');
     await ensureLanguageLoaded(currentLanguage);

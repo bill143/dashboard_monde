@@ -1,4 +1,4 @@
-/* _shared.ts — composants Jarvis portés JSX → TS DOM */
+/* _shared.ts — Jarvis components ported from JSX to TypeScript DOM */
 
 import type { NewsItem, MarketData } from '@/types';
 
@@ -77,17 +77,17 @@ export function isTechNews(n: NewsItem): boolean {
   );
 }
 
-/** Format a Date to "HH:MM UTC" */
+/** Format a Date as "HH:MM UTC" */
 export function fmtUtc(d: Date): string {
   return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} UTC`;
 }
 
-/** ms since epoch → true if within last N hours */
+/** Milliseconds since epoch → true if within the last N hours */
 export function isWithinHours(d: Date, hours: number): boolean {
   return Date.now() - d.getTime() < hours * 3_600_000;
 }
 
-/** threat.level → color string key used in views */
+/** threat.level → color key used by views */
 export function threatColor(n: NewsItem): 'red' | 'gold' | 'neutral' | 'accent' {
   const lvl = n.threat?.level;
   if (lvl === 'critical') return 'red';
@@ -99,24 +99,24 @@ export function threatColor(n: NewsItem): 'red' | 'gold' | 'neutral' | 'accent' 
 /** threat → badge label */
 export function threatLabel(n: NewsItem): string {
   const lvl = n.threat?.level;
-  if (lvl === 'critical') return 'HAUTE';
-  if (lvl === 'high')     return 'ÉLEVÉE';
-  return 'SURV.';
+  if (lvl === 'critical') return 'CRITICAL';
+  if (lvl === 'high')     return 'HIGH';
+  return 'WATCH';
 }
 
-/** Guess a broad geo region from news title/location */
+/** Infer a broad geographic region from a news title or location */
 export function geoRegion(n: NewsItem): string {
   const t = (n.title + ' ' + (n.locationName ?? '')).toLowerCase();
-  if (/iran|israel|irak|syrie|gaza|liban|yémen|golfe|riyad|téhéran|natanz/.test(t)) return 'MOY-OR.';
+  if (/iran|israel|irak|iraq|syrie|syria|gaza|liban|lebanon|yémen|yemen|golfe|gulf|riyad|téhéran|tehran|natanz/.test(t)) return 'MIDDLE EAST';
   if (/ukraine|russia|russie|otan|nato|kharkiv|belgorod|bruxelles|europe/.test(t)) return 'EUROPE';
-  if (/chine|taiwan|corée|tokyo|séoul|beijing|asie|cctv|prc/.test(t)) return 'ASIE';
-  if (/afrique|sahel|mali|niger|soudanais|nairobi/.test(t)) return 'AFRIQUE';
-  if (/amériques|usa|washington|mexique|brésil|venezuela|latam/.test(t)) return 'AMÉR.';
-  if (/brent|pétrole|gaz|marchés|futures|forex/.test(t)) return 'MARCHÉS';
-  return 'MONDE';
+  if (/chine|china|taiwan|corée|korea|tokyo|séoul|seoul|beijing|asie|asia|cctv|prc/.test(t)) return 'ASIA';
+  if (/afrique|africa|sahel|mali|niger|soudanais|nairobi/.test(t)) return 'AFRICA';
+  if (/amériques|americas|usa|washington|mexique|mexico|brésil|brazil|venezuela|latam/.test(t)) return 'AMERICAS';
+  if (/brent|pétrole|petrole|oil|gaz|gas|marchés|markets|futures|forex/.test(t)) return 'MARKETS';
+  return 'WORLD';
 }
 
-/** Pick market entry by symbol from a MarketData array */
+/** Find a market entry by symbol in a MarketData array */
 export function findMkt(markets: MarketData[], symbol: string): MarketData | undefined {
   return markets.find(m => m.symbol === symbol);
 }
@@ -124,10 +124,10 @@ export function findMkt(markets: MarketData[], symbol: string): MarketData | und
 /** Format a price number for display */
 export function fmtPrice(v: number | null, decimals = 2): string {
   if (v === null) return '—';
-  return v.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
-/** Format change % for display */
+/** Format a percentage change for display */
 export function fmtChange(c: number | null): string {
   if (c === null) return '—';
   const sign = c >= 0 ? '+' : '';

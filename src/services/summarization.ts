@@ -53,7 +53,7 @@ const summaryResultBreaker = createCircuitBreaker<SummarizationResult | null>({
   maxCacheEntries: 128,
 });
 
-const emptySummaryFallback: SummarizeArticleResponse = { summary: '', provider: '', model: '', fallback: true, tokens: 0, error: '', errorType: '', status: 'SUMMARIZE_STATUS_UNSPECIFIED', statusDetail: '' };
+const emptySummaryFallback: SummarizeArticleResponse = { summary: '', provider: '', model: '', fallback: true, tokens: 0, error: '', errorType: '', status: 'SUMMARIZE_STATUS_UNSPECIFIED', statusDetails: '' };
 
 // ── Provider definitions ──
 
@@ -129,7 +129,6 @@ async function tryBrowserT5(
     }
     lastAttemptedProvider = 'browser';
 
-    const lang = getCurrentLanguage();
     // When bodies are supplied, interleave them with headlines so the local
     // T5-small model grounds on article context instead of headline metadata
     // alone. Mirrors the server-side `Context:` interleave in
@@ -143,9 +142,7 @@ async function tryBrowserT5(
           return b ? `${h.slice(0, 80)} — ${b}` : h.slice(0, 80);
         }).join('. ')
       : topHeadlines.map(h => h.slice(0, 80)).join('. ');
-    const prompt = lang === 'fr'
-      ? `Résumez le titre le plus important en 2 phrases concises (moins de 60 mots) : ${combinedText}`
-      : `Summarize the most important headline in 2 concise sentences (under 60 words): ${combinedText}`;
+    const prompt = `Summarize the most important headline in 2 concise sentences (under 60 words): ${combinedText}`;
 
     const [summary] = await mlWorker.summarize([prompt], modelId);
 
@@ -257,7 +254,7 @@ async function generateSummaryInternal(
 
     if (modelReady) {
       const totalSteps = 1 + API_PROVIDERS.length;
-      // Model already loaded -- use browser T5-small first
+      // Model already loaded — use browser T5-small first
       if (!options?.skipBrowserFallback) {
         onProgress?.(1, totalSteps, 'Running local AI model (beta)...');
         const browserResult = await tryBrowserT5(headlines, 'summarization-beta', bodies);
@@ -269,7 +266,7 @@ async function generateSummaryInternal(
         }
       }
 
-      // Warm model failed inference -- fallback through API providers
+      // Warm model inference failed — fall back through API providers
       if (!options?.skipCloudProviders) {
         const chainResult = await runApiChain(API_PROVIDERS, headlines, geoContext, undefined, onProgress, 2, totalSteps, bodies);
         if (chainResult) return chainResult;
@@ -280,7 +277,7 @@ async function generateSummaryInternal(
         mlWorker.loadModel('summarization-beta').catch(() => {});
       }
 
-      // API providers while model loads
+      // Try API providers while the model loads
       if (!options?.skipCloudProviders) {
         const chainResult = await runApiChain(API_PROVIDERS, headlines, geoContext, undefined, onProgress, 1, totalSteps, bodies);
         if (chainResult) {
@@ -288,7 +285,7 @@ async function generateSummaryInternal(
         }
       }
 
-      // Last resort: try browser T5 (may have finished loading by now)
+      // Last resort: try browser T5 (it may have finished loading by now)
       if (mlWorker.isAvailable && !options?.skipBrowserFallback) {
         onProgress?.(API_PROVIDERS.length + 1, totalSteps, 'Waiting for local AI model...');
         const browserResult = await tryBrowserT5(headlines, 'summarization-beta', bodies);

@@ -100,3 +100,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development and contribution guidance
 See [LICENSE](LICENSE) for the full terms.
 
 > This repository is a fork of [WorldMonitor](https://github.com/koala73/worldmonitor), an open-source project by Elie Habib.
+>
+> Adapted by [Grominet95](https://github.com/Grominet95/dashboard_monde).

@@ -1,17 +1,17 @@
-/* router.ts — Shell de navigation Jarvis · Intel
+/* router.ts — Jarvis · Intel navigation shell
  *
- * Port TS vanilla du composant React `ViewSwitcher` du proto.
- * Monté une fois au boot via `mountViewSwitcher({ host: document.body, onView })`.
+ * TypeScript port of the prototype's React `ViewSwitcher` component.
+ * Mounted once at startup via `mountViewSwitcher({ host: document.body, onView })`.
  *
- * Hypothèses :
- *  - Le repo utilise du DOM API pur (pas de React).
- *  - Les tokens CSS Jarvis sont disponibles globalement (`--accent`, `--bg`, etc.).
- *  - Une instance MapLibre globale existe (ne pas la recréer entre les vues).
+ * Assumptions:
+ *  - The repository uses plain DOM APIs (no React).
+ *  - Jarvis CSS tokens are globally available (`--accent`, `--bg`, etc.).
+ *  - A global MapLibre instance exists (do not recreate it between views).
  */
 
-// ────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────
 // Types
-// ────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────
 
 export type ViewId = "atlas" | "pulse" | "tech" | "france";
 
@@ -22,17 +22,17 @@ export interface ViewMeta {
 }
 
 export const VIEWS: readonly ViewMeta[] = [
-  { id: "atlas",  label: "Atlas",  hint: "Vue d'ensemble" },
-  { id: "pulse",  label: "Pulse",  hint: "Timeline 24h" },
-  { id: "tech",   label: "Tech",   hint: "État mondial tech" },
-  { id: "france", label: "France", hint: "Vue nationale" },
+  { id: "atlas",  label: "Atlas",  hint: "Overview" },
+  { id: "pulse",  label: "Pulse",  hint: "24-hour timeline" },
+  { id: "tech",   label: "Tech",   hint: "Global technology status" },
+  { id: "france", label: "France", hint: "National overview" },
 ] as const;
 
 const VIEW_IDS = new Set<ViewId>(VIEWS.map((v) => v.id));
 
-// ────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────
 // URL state
-// ────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────
 
 export function currentView(): ViewId {
   try {
@@ -50,9 +50,9 @@ function writeView(v: ViewId): void {
   } catch {}
 }
 
-// ────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────
 // Mount
-// ────────────────────────────────────────────────────────────────────
+// ──────────────────────────────────────────────────────────────────
 
 export interface MountOptions {
   host: HTMLElement;
@@ -73,7 +73,7 @@ export function mountViewSwitcher(opts: MountOptions): ViewSwitcherHandle {
   // ─── DOM ─────────────────────────────────────────────────────────
   const bar = document.createElement("nav");
   bar.setAttribute("role", "tablist");
-  bar.setAttribute("aria-label", "Vues du dashboard");
+  bar.setAttribute("aria-label", "Dashboard views");
   bar.className = "jarvis-view-switcher";
   bar.innerHTML = `
     <div class="vs-wordmark">
@@ -89,7 +89,7 @@ export function mountViewSwitcher(opts: MountOptions): ViewSwitcherHandle {
     <div class="vs-hint">1 · 2 · 3 · 4</div>
   `;
 
-  // ─── Styles (scoped, injecté une seule fois) ────────────────────
+  // ─── Styles (scoped, injected only once) ─────────────────────────
   if (!document.getElementById("jarvis-view-switcher-styles")) {
     const style = document.createElement("style");
     style.id = "jarvis-view-switcher-styles";
@@ -151,7 +151,7 @@ export function mountViewSwitcher(opts: MountOptions): ViewSwitcherHandle {
     opts.onView(v);
   };
 
-  // Sélection initiale
+  // Initial selection
   bar.querySelectorAll<HTMLButtonElement>(".vs-tab").forEach((btn) => {
     btn.setAttribute("aria-selected", btn.dataset.view === view ? "true" : "false");
   });
